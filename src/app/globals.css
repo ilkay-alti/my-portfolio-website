@@ -1,0 +1,590 @@
+@import "tailwindcss";
+@import "./seasonal-newyear.css";
+
+:root,
+html[data-theme="dark"] {
+  --bg: #141518;
+  --bg-grid: rgba(255, 255, 255, 0.032);
+  --surface: #1a1c21;
+  --surface-2: #22252c;
+  --surface-inset: #101114;
+  --border: #2c303a;
+  --border-strong: #414756;
+  --text: #eceef2;
+  --text-muted: #8c94a3;
+  --led-off: #23262e;
+  --shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+}
+
+html[data-theme="light"] {
+  --bg: #f2efe9;
+  --bg-grid: rgba(20, 21, 24, 0.048);
+  --surface: #faf8f4;
+  --surface-2: #eae5dc;
+  --surface-inset: #e4ded3;
+  --border: #cfc8bc;
+  --border-strong: #a79f92;
+  --text: #15171b;
+  --text-muted: #595e68;
+  --led-off: #dcd6ca;
+  --shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+}
+
+:root,
+html[data-signal="orange"] {
+  --signal: #ff5500;
+  --signal-contrast: #111215;
+  --signal-dim: rgba(255, 85, 0, 0.14);
+  --signal-border: rgba(255, 85, 0, 0.52);
+  --signal-review: #00b8e6;
+  --signal-pr: #f59e0b;
+}
+
+html[data-signal="green"] {
+  --signal: #22c55e;
+  --signal-contrast: #0b140e;
+  --signal-dim: rgba(34, 197, 94, 0.14);
+  --signal-border: rgba(34, 197, 94, 0.52);
+  --signal-review: #38bdf8;
+  --signal-pr: #eab308;
+}
+
+@theme inline {
+  --font-sans: var(--font-ibm-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--bg-grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: var(--signal);
+  color: var(--signal-contrast);
+}
+
+@layer components {
+  /* Industrial Bento Chassis */
+  .bento-panel {
+    position: relative;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    box-shadow: var(--shadow-panel);
+    transition:
+      border-color 120ms cubic-bezier(0.2, 0, 0, 1),
+      background-color 120ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .bento-panel-highlight {
+    border-color: var(--signal-border);
+    box-shadow:
+      0 0 0 1px var(--signal-dim),
+      var(--shadow-panel);
+  }
+
+  .bento-inset {
+    background-color: var(--surface-inset);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+  }
+
+  /* Mechanical Hardware Buttons & Switches */
+  .mech-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background-color: var(--surface-2);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color 110ms cubic-bezier(0.2, 0, 0, 1),
+      border-color 110ms cubic-bezier(0.2, 0, 0, 1),
+      color 110ms cubic-bezier(0.2, 0, 0, 1),
+      transform 80ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .mech-btn:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+
+  .mech-btn:active {
+    transform: translateY(1px) scale(0.96);
+  }
+
+  .mech-btn-signal {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--signal);
+    border-color: var(--signal);
+    color: var(--signal-contrast);
+  }
+
+  .mech-btn-signal::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      110deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.32) 50%,
+      transparent 80%
+    );
+    transform: translateX(-125%);
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mech-btn-signal:hover {
+    filter: brightness(1.06);
+    border-color: var(--signal);
+  }
+
+  .mech-btn-signal:hover::after {
+    transform: translateX(125%);
+  }
+
+  .mech-btn-active {
+    background-color: var(--signal-dim);
+    border-color: var(--signal);
+    color: var(--signal);
+    animation: active-pop 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Hardware Channel Tag */
+  .channel-tag {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+}
+
+.mech-btn:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+/* Pulsing SYS.OK LED */
+@keyframes led-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 8px var(--signal);
+  }
+  50% {
+    opacity: 0.45;
+    box-shadow: 0 0 2px var(--signal);
+  }
+}
+
+.sys-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background-color: var(--signal);
+  animation: led-pulse 2.2s ease-in-out infinite;
+}
+
+/* Corner registration markers */
+.corner-mark::before,
+.corner-mark::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+}
+
+.corner-mark::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid var(--signal);
+  border-left: 1px solid var(--signal);
+}
+
+.corner-mark::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1px solid var(--signal);
+  border-right: 1px solid var(--signal);
+}
+
+/* Native Cross-Document / App View Transitions */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Console Boot / Page Opening Cascade */
+@keyframes boot-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.988);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes header-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes active-pop {
+  0% {
+    transform: scale(0.93);
+  }
+  65% {
+    transform: scale(1.035);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes panel-expand {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes row-enter {
+  0% {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes top-btn-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes click-pulse-ring {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.9);
+  }
+}
+
+@keyframes click-pulse-core {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.6) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.5) rotate(45deg);
+  }
+}
+
+.header-enter {
+  animation: header-drop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.boot-enter {
+  animation: boot-enter 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.panel-expand {
+  animation: panel-expand 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.row-enter {
+  animation: row-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.top-btn-enter {
+  animation: top-btn-pop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.click-pulse-ring {
+  position: fixed;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--signal);
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 60;
+  animation: click-pulse-ring 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.click-pulse-core {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--signal);
+  pointer-events: none;
+  z-index: 60;
+  animation: click-pulse-core 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Progressive GPU-Composited Section Reveal + Staggered Children */
+.reveal-section {
+  transition:
+    opacity 540ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-section[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(26px) scale(0.988);
+}
+
+.reveal-section[data-reveal="visible"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.reveal-section .stagger-item {
+  transition:
+    opacity 460ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 520ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 150ms ease,
+    box-shadow 180ms ease;
+}
+
+.reveal-section[data-reveal="hidden"] .stagger-item {
+  opacity: 0;
+  transform: translateY(18px) scale(0.985);
+}
+
+.reveal-section[data-reveal="visible"] .stagger-item {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.reveal-section[data-reveal="visible"] .stagger-item:nth-child(1) {
+  transition-delay: 40ms;
+}
+.reveal-section[data-reveal="visible"] .stagger-item:nth-child(2) {
+  transition-delay: 110ms;
+}
+.reveal-section[data-reveal="visible"] .stagger-item:nth-child(3) {
+  transition-delay: 180ms;
+}
+.reveal-section[data-reveal="visible"] .stagger-item:nth-child(4) {
+  transition-delay: 250ms;
+}
+.reveal-section[data-reveal="visible"] .stagger-item:nth-child(5) {
+  transition-delay: 300ms;
+}
+.reveal-section[data-reveal="visible"] .stagger-item:nth-child(6) {
+  transition-delay: 350ms;
+}
+
+/* Tactile Cursor-Tracked Spotlight Card Sheen + Hover Elevation */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms ease,
+    box-shadow 220ms ease,
+    opacity 220ms ease;
+}
+
+.spotlight-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    var(--signal-dim),
+    transparent 65%
+  );
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Drawer Slide & Backdrop Entrance */
+@keyframes drawer-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drawer-slide-in {
+  from {
+    transform: translateX(36px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.drawer-backdrop {
+  animation: drawer-fade-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.drawer-panel {
+  animation: drawer-slide-in 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Cmd+K Command Console Industrial Styling */
+.cmdk-group [cmdk-group-heading] {
+  padding: 0.45rem 0.65rem 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.cmdk-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.52rem 0.65rem;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 100ms ease,
+    border-color 100ms ease,
+    color 100ms ease;
+}
+
+.cmdk-item[data-selected="true"] {
+  background-color: var(--signal-dim);
+  border-color: var(--signal-border);
+  color: var(--text);
+}
+
+.cmdk-kbd {
+  margin-left: auto;
+  border: 1px solid var(--border);
+  background-color: var(--surface-2);
+  padding: 0.1rem 0.35rem;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .sys-led {
+    animation: none;
+    box-shadow: 0 0 4px var(--signal);
+  }
+  .mech-btn,
+  .mech-btn::after,
+  .bento-panel,
+  .reveal-section,
+  .reveal-section .stagger-item,
+  .spotlight-card {
+    transition: none !important;
+  }
+  .reveal-section[data-reveal="hidden"],
+  .reveal-section[data-reveal="hidden"] .stagger-item {
+    opacity: 1;
+    transform: none;
+  }
+  .header-enter,
+  .boot-enter,
+  .panel-expand,
+  .row-enter,
+  .top-btn-enter,
+  .mech-btn-active,
+  .drawer-backdrop,
+  .drawer-panel {
+    animation: none !important;
+  }
+  .spotlight-card:hover {
+    transform: none;
+  }
+  .spotlight-card::before,
+  .click-pulse-ring,
+  .click-pulse-core {
+    display: none;
+  }
+}

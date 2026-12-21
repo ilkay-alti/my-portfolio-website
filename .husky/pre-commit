@@ -1,0 +1,2 @@
+node scripts/secret-guard.mjs
+npx lint-staged

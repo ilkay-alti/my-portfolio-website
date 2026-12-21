@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.env*
+!.env.example
+prisma/dev.db*
+prisma/test.db*
+coverage
+playwright-report
+test-results
+public/uploads/*
+!public/uploads/.gitkeep
+.DS_Store
+*.log

@@ -1,0 +1,282 @@
+/* ==========================================================================
+   MatrixFolio — New Year 2027 Seasonal Skin ("Alpine Hardware Observatory")
+   Strictly scoped under `html[data-edition="newyear-2027"]`.
+   Setting `data-edition="standard"` completely disables every rule below.
+   ========================================================================== */
+
+html[data-edition="newyear-2027"][data-theme="dark"] {
+  --bg: #0d121a;
+  --bg-grid: rgba(148, 197, 255, 0.048);
+  --surface: rgba(20, 27, 38, 0.86);
+  --surface-2: rgba(27, 36, 51, 0.92);
+  --surface-inset: rgba(10, 14, 21, 0.94);
+  --border: #263448;
+  --border-strong: #3d5270;
+  --text: #eef3fa;
+  --text-muted: #8ea2bd;
+  --led-off: #1b2533;
+  --frost-rim: rgba(186, 224, 255, 0.28);
+  --festive-gold: #f5b731;
+  --festive-ice: #7dd3fc;
+  --hearth-glow: rgba(255, 138, 56, 0.14);
+  --shadow-panel:
+    0 1px 0 rgba(186, 224, 255, 0.12) inset,
+    0 10px 30px -18px rgba(0, 0, 0, 0.65);
+}
+
+html[data-edition="newyear-2027"][data-theme="light"] {
+  --bg: #eef2f7;
+  --bg-grid: rgba(30, 58, 95, 0.055);
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-2: rgba(232, 238, 246, 0.92);
+  --surface-inset: rgba(223, 232, 243, 0.95);
+  --border: #c5d2e1;
+  --border-strong: #8fa6c2;
+  --text: #111827;
+  --text-muted: #4b5d75;
+  --led-off: #ced9e6;
+  --frost-rim: rgba(56, 189, 248, 0.34);
+  --festive-gold: #b45309;
+  --festive-ice: #0284c7;
+  --hearth-glow: rgba(245, 158, 11, 0.12);
+  --shadow-panel:
+    0 1px 0 rgba(255, 255, 255, 0.92) inset,
+    0 8px 24px -18px rgba(15, 23, 42, 0.16);
+}
+
+html[data-edition="newyear-2027"][data-signal="orange"] {
+  --signal: #ff6b1a;
+  --signal-contrast: #101216;
+  --signal-dim: rgba(255, 107, 26, 0.15);
+  --signal-border: rgba(255, 107, 26, 0.54);
+  --signal-review: #38bdf8;
+  --signal-pr: #f5b731;
+}
+
+html[data-edition="newyear-2027"][data-signal="green"] {
+  --signal: #22c55e;
+  --signal-contrast: #08130c;
+  --signal-dim: rgba(34, 197, 94, 0.15);
+  --signal-border: rgba(34, 197, 94, 0.54);
+  --signal-review: #38bdf8;
+  --signal-pr: #fde047;
+}
+
+/* Subtle Alpine Aurora sky wash + distant warm bokeh ambience */
+html[data-edition="newyear-2027"][data-theme="dark"] body {
+  background-image:
+    radial-gradient(ellipse 80% 42% at 50% -10%, rgba(56, 189, 248, 0.12), transparent 70%),
+    radial-gradient(ellipse 52% 30% at 88% 4%, rgba(245, 183, 49, 0.09), transparent 65%),
+    radial-gradient(ellipse 42% 28% at 10% 18%, rgba(34, 197, 94, 0.05), transparent 65%),
+    radial-gradient(var(--bg-grid) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 20px 20px;
+}
+
+html[data-edition="newyear-2027"][data-theme="light"] body {
+  background-image:
+    radial-gradient(ellipse 85% 40% at 50% -8%, rgba(56, 189, 248, 0.13), transparent 68%),
+    radial-gradient(ellipse 45% 24% at 86% 6%, rgba(245, 183, 49, 0.08), transparent 65%),
+    radial-gradient(var(--bg-grid) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 20px 20px;
+}
+
+/* Frosted double-glazed observatory glass (lets subtle snowfall refract behind cards) */
+html[data-edition="newyear-2027"] .bento-panel {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* 1px frosted aluminum top crystal bevel on Bento panels */
+html[data-edition="newyear-2027"] .bento-panel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--frost-rim),
+    rgba(245, 183, 49, 0.3),
+    var(--frost-rim),
+    transparent
+  );
+}
+
+/* Delicate 3px settled frost dusting along CH.01 & CH.02 primary chassis top */
+html[data-edition="newyear-2027"] .winter-frost-cap {
+  background-image: linear-gradient(
+    180deg,
+    rgba(224, 242, 254, 0.09) 0%,
+    rgba(224, 242, 254, 0.03) 3px,
+    transparent 12px
+  );
+}
+
+/* "Hearth" warm amber hover transition on interactive cards */
+html[data-edition="newyear-2027"] .spotlight-card:hover {
+  border-color: rgba(245, 183, 49, 0.45);
+  box-shadow:
+    0 1px 0 rgba(255, 224, 160, 0.18) inset,
+    0 12px 30px -14px var(--hearth-glow);
+}
+
+/* Defrost warm thermal pulse animation when visitor triggers defrost chip */
+@keyframes defrost-sweep {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 107, 26, 0.45);
+    border-color: var(--signal);
+  }
+  50% {
+    box-shadow: 0 0 22px 2px rgba(245, 183, 49, 0.28);
+    border-color: var(--festive-gold);
+  }
+  100% {
+    box-shadow: var(--shadow-panel);
+  }
+}
+
+html[data-edition="newyear-2027"] .defrost-active {
+  animation: defrost-sweep 950ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Keep corner-mark pseudo-elements cleanly separated from frost top bevel */
+html[data-edition="newyear-2027"] .corner-mark::after {
+  top: auto;
+  left: auto;
+  right: -1px;
+  bottom: -1px;
+  width: 6px;
+  height: 6px;
+  background: none;
+  border-bottom: 1px solid var(--signal);
+  border-right: 1px solid var(--signal);
+}
+
+/* Festive frost badge pill */
+html[data-edition="newyear-2027"] .nye-badge {
+  border: 1px solid rgba(245, 183, 49, 0.42);
+  background: linear-gradient(
+    90deg,
+    rgba(245, 183, 49, 0.12),
+    rgba(56, 189, 248, 0.1)
+  );
+  color: var(--festive-gold);
+}
+
+/* -20°C Blizzard icy blue rim intensification */
+html[data-edition="newyear-2027"] .nye-badge-blizzard {
+  border-color: rgba(125, 211, 252, 0.65);
+  background: linear-gradient(
+    90deg,
+    rgba(56, 189, 248, 0.2),
+    rgba(186, 230, 253, 0.12)
+  );
+  color: var(--festive-ice);
+}
+
+html[data-edition="newyear-2027"][data-snow-level="blizzard"] .bento-panel {
+  border-color: rgba(125, 211, 252, 0.34);
+}
+
+/* Subtle architectural SMD micro-LED garland diodes under header */
+@keyframes smd-twinkle {
+  0%,
+  100% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+  38% {
+    opacity: 0.16;
+    transform: scale(0.75);
+  }
+  62% {
+    opacity: 0.82;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 0.24;
+    transform: scale(0.8);
+  }
+}
+
+/* Authentic International Morse Code SOS (... --- ...) timing loop (5.2s) */
+@keyframes smd-morse-sos {
+  /* S: . . . */
+  0%, 2.5% { opacity: 1; transform: scale(1.3); }
+  3%, 5.5% { opacity: 0.1; transform: scale(0.75); }
+  6%, 8.5% { opacity: 1; transform: scale(1.3); }
+  9%, 11.5% { opacity: 0.1; transform: scale(0.75); }
+  12%, 14.5% { opacity: 1; transform: scale(1.3); }
+  /* letter gap */
+  15%, 23% { opacity: 0.1; transform: scale(0.75); }
+  /* O: - - - */
+  23.5%, 31% { opacity: 1; transform: scale(1.35); }
+  31.5%, 34% { opacity: 0.1; transform: scale(0.75); }
+  34.5%, 42% { opacity: 1; transform: scale(1.35); }
+  42.5%, 45% { opacity: 0.1; transform: scale(0.75); }
+  45.5%, 53% { opacity: 1; transform: scale(1.35); }
+  /* letter gap */
+  53.5%, 61.5% { opacity: 0.1; transform: scale(0.75); }
+  /* S: . . . */
+  62%, 64.5% { opacity: 1; transform: scale(1.3); }
+  65%, 67.5% { opacity: 0.1; transform: scale(0.75); }
+  68%, 70.5% { opacity: 1; transform: scale(1.3); }
+  71%, 73.5% { opacity: 0.1; transform: scale(0.75); }
+  74%, 76.5% { opacity: 1; transform: scale(1.3); }
+  /* word rest pause */
+  77%, 100% { opacity: 0.1; transform: scale(0.75); }
+}
+
+/* Sequential Lamp Test bright pulse */
+@keyframes smd-lamp-sweep {
+  0% {
+    opacity: 0.18;
+    transform: scale(0.8);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.75);
+  }
+  100% {
+    opacity: 0.25;
+    transform: scale(0.9);
+  }
+}
+
+.winter-smd-led {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 1px;
+  animation-iteration-count: infinite;
+}
+
+.winter-smd-twinkle {
+  animation-name: smd-twinkle;
+  animation-timing-function: ease-in-out;
+}
+
+.winter-smd-morse {
+  width: 4px;
+  height: 4px;
+  animation-name: smd-morse-sos;
+  animation-timing-function: linear;
+}
+
+.winter-smd-lamp {
+  animation-name: smd-lamp-sweep;
+  animation-timing-function: ease-out;
+  animation-iteration-count: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winter-snow-canvas {
+    display: none !important;
+  }
+  .winter-smd-led,
+  html[data-edition="newyear-2027"] .defrost-active {
+    animation: none !important;
+  }
+}

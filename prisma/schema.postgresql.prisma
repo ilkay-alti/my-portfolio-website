@@ -1,0 +1,106 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-arm64-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id                 String       @id @default(cuid())
+  slug               String       @unique
+  serialCode         String
+  name               String
+  featured           Boolean      @default(false)
+  published          Boolean      @default(true)
+  sortOrder          Int          @default(0)
+  category           String       @default("Web") // AI | 3D | ESP32/IoT | Web
+  status             String       @default("PROD") // PROD | LTS | BETA | R&D
+  year               Int
+  impactScore        Int          @default(0)
+  stars              Int?
+  githubRepoFullName String?      @unique
+  repoUrl            String?
+  liveUrl            String?
+  coverImageUrl      String?
+  summaryTr          String
+  summaryEn          String
+  headlineLabelTr    String
+  headlineLabelEn    String
+  headlineValue      String
+  caseStudyJson      String
+  tags               ProjectTag[]
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@index([published, featured, sortOrder])
+}
+
+model TechTag {
+  id             String       @id @default(cuid())
+  name           String       @unique
+  code           String
+  group          String       @default("frontend3d") // frontend3d | backendAi | embeddedIot | infraOps
+  spec           String       @default("")
+  showInPatchBay Boolean      @default(true)
+  sortOrder      Int          @default(0)
+  projects       ProjectTag[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([showInPatchBay, group, sortOrder])
+}
+
+model ProjectTag {
+  projectId String
+  tagId     String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tag       TechTag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, tagId])
+}
+
+model ServicePackage {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  code             String
+  nameTr           String
+  nameEn           String
+  taglineTr        String
+  taglineEn        String
+  priceGuideTr     String
+  priceGuideEn     String
+  turnaroundTr     String
+  turnaroundEn     String
+  highlighted      Boolean  @default(false)
+  published        Boolean  @default(true)
+  sortOrder        Int      @default(0)
+  deliverablesJson String   // Array<{ tr: string; en: string }>
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model QuoteInquiry {
+  id         String   @id @default(cuid())
+  dispatchId String   @unique
+  name       String
+  email      String
+  packageId  String
+  budget     String   @default("")
+  message    String
+  locale     String   @default("tr")
+  status     String   @default("NEW") // NEW | SCOPING | PROPOSAL_SENT | WON | ARCHIVED
+  adminNote  String   @default("")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model SiteSetting {
+  key       String   @id
+  valueJson String
+  updatedAt DateTime @updatedAt
+}
