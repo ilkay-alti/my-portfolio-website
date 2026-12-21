@@ -9,7 +9,7 @@ fi
 mkdir -p /app/public/uploads/projects /app/public/data
 
 echo "[ILKAY.DEV] Applying Prisma schema to database..."
-node ./node_modules/prisma/build/index.js db push --skip-generate
+node /opt/prisma-cli/node_modules/prisma/build/index.js db push --skip-generate --schema=/app/prisma/schema.prisma
 
 echo "[ILKAY.DEV] Running idempotent seed check (--if-empty)..."
 node prisma/seed.mjs --if-empty

@@ -18,6 +18,15 @@ RUN npm ci
 # Switch active Prisma schema to PostgreSQL for production image
 RUN cp prisma/schema.postgresql.prisma prisma/schema.prisma && npx prisma generate
 
+# Isolated Prisma CLI bundle with 100% of transitive deps (effect, @prisma/config, engines)
+FROM node:22-bookworm-slim AS prisma-cli
+WORKDIR /opt/prisma-cli
+
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+
+RUN npm init -y > /dev/null && npm install --no-audit --no-fund prisma@6.19.3
+
 FROM node:22-bookworm-slim AS builder
 WORKDIR /app
 
@@ -55,10 +64,12 @@ COPY --from=builder /app/prisma/schema.prisma ./prisma/schema.prisma
 COPY --from=builder /app/prisma/seed.mjs ./prisma/seed.mjs
 COPY --from=builder /app/scripts/docker-entrypoint.sh ./scripts/docker-entrypoint.sh
 
-# Include Prisma CLI & generated PostgreSQL engine for boot-time db push & seed --if-empty
+# Runtime Prisma Client (generated for PostgreSQL + ARM64)
 COPY --from=deps /app/node_modules/.prisma ./node_modules/.prisma
-COPY --from=deps /app/node_modules/@prisma ./node_modules/@prisma
-COPY --from=deps /app/node_modules/prisma ./node_modules/prisma
+COPY --from=deps /app/node_modules/@prisma/client ./node_modules/@prisma/client
+
+# Isolated complete Prisma CLI (for boot-time db push)
+COPY --from=prisma-cli /opt/prisma-cli /opt/prisma-cli
 
 RUN chmod +x /app/scripts/docker-entrypoint.sh \
   && mkdir -p /app/public/uploads/projects /app/public/data
