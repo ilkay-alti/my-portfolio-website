@@ -40,11 +40,11 @@ export function ConsoleChromeEnhancer() {
     <button
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className="mech-btn top-btn-enter fixed right-4 bottom-4 z-40 h-9 px-3 shadow-lg"
+      className="mech-btn top-btn-enter fixed right-3 bottom-3 z-40 h-9 w-9 p-0 shadow-lg sm:right-4 sm:bottom-4 sm:w-auto sm:px-3"
       aria-label={dict.nav.backToTop}
     >
       <ArrowUp className="h-3.5 w-3.5" style={{ color: "var(--signal)" }} />
-      <span>{dict.nav.backToTop}</span>
+      <span className="hidden sm:inline">{dict.nav.backToTop}</span>
     </button>
   );
 }

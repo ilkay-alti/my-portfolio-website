@@ -22,7 +22,7 @@ export function FeaturedModules({
     : DEFAULT_FEATURED;
 
   return (
-    <section id="ch-03" aria-label={dict.ch03.channelLabel} className="scroll-mt-16">
+    <section id="ch-03" aria-label={dict.ch03.channelLabel} className="scroll-mt-20">
       <div className="bento-panel p-5 sm:p-6">
         {/* Header */}
         <div

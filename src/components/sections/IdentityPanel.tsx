@@ -133,7 +133,7 @@ export function IdentityPanel({
   ];
 
   return (
-    <section id="ch-01" aria-label={dict.ch01.channelLabel} className="scroll-mt-16">
+    <section id="ch-01" aria-label={dict.ch01.channelLabel} className="scroll-mt-20">
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
         {/* Left: Primary Identity Chassis */}
         <div

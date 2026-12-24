@@ -59,7 +59,7 @@ export function ProjectRepoTable({
   }, [projects, category, query, sortBy, locale]);
 
   return (
-    <section id="ch-04" aria-label={dict.ch04.channelLabel} className="scroll-mt-16">
+    <section id="ch-04" aria-label={dict.ch04.channelLabel} className="scroll-mt-20">
       <div className="bento-panel p-5 sm:p-6">
         {/* Top Row */}
         <div
@@ -108,7 +108,7 @@ export function ProjectRepoTable({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <label className="relative flex-1 sm:w-56 sm:flex-initial">
+            <label className="relative min-w-[220px] flex-1 sm:w-72 sm:flex-initial">
               <Search
                 className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2"
                 style={{ color: "var(--text-muted)" }}
@@ -137,8 +137,17 @@ export function ProjectRepoTable({
           </div>
         </div>
 
+        {/* Mobile scroll hint */}
+        <div
+          className="mt-3 flex items-center justify-end font-mono text-[10px] tracking-[0.08em] uppercase lg:hidden"
+          style={{ color: "var(--text-muted)" }}
+          aria-hidden="true"
+        >
+          {locale === "tr" ? "← TABLOYU YATAY KAYDIR →" : "← SCROLL TABLE HORIZONTALLY →"}
+        </div>
+
         {/* Technical Specification Table */}
-        <div className="mt-4 overflow-x-auto border" style={{ borderColor: "var(--border)" }}>
+        <div className="mt-1.5 overflow-x-auto border lg:mt-4" style={{ borderColor: "var(--border)" }}>
           <table className="w-full min-w-[740px] border-collapse text-left">
             <thead>
               <tr
@@ -184,9 +193,9 @@ export function ProjectRepoTable({
                       }}
                     >
                       <td className="px-3.5 py-3 align-top">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-baseline gap-2">
                           <span
-                            className="font-mono text-[11px] font-bold"
+                            className="shrink-0 whitespace-nowrap font-mono text-[11px] font-bold"
                             style={{ color: "var(--signal)" }}
                           >
                             {project.serialCode}
@@ -208,7 +217,7 @@ export function ProjectRepoTable({
 
                       <td className="px-3 py-3 align-top">
                         <span
-                          className="inline-block border px-2 py-0.5 font-mono text-[10px]"
+                          className="inline-block whitespace-nowrap border px-2 py-0.5 font-mono text-[10px]"
                           style={{ borderColor: "var(--border)", color: "var(--text)" }}
                         >
                           {project.category}
@@ -257,7 +266,7 @@ export function ProjectRepoTable({
 
                       <td className="px-3 py-3 align-top">
                         <span
-                          className="inline-flex items-center gap-1.5 font-mono text-[10px]"
+                          className="inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-[10px]"
                           style={{ color: "var(--text-muted)" }}
                         >
                           <span
@@ -276,7 +285,7 @@ export function ProjectRepoTable({
                       <td className="px-3 py-3 text-right align-top">
                         <Link
                           href={`/projects/${project.slug}`}
-                          className="mech-btn h-7 px-2.5"
+                          className="mech-btn h-7 whitespace-nowrap px-2.5"
                         >
                           <span>{dict.ch04.inspect}</span>
                           <ArrowUpRight className="h-3 w-3" />

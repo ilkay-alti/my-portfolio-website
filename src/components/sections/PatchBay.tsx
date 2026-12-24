@@ -27,7 +27,7 @@ export function PatchBay({
     : [];
 
   return (
-    <section id="ch-05" aria-label={dict.ch05.channelLabel} className="scroll-mt-16">
+    <section id="ch-05" aria-label={dict.ch05.channelLabel} className="scroll-mt-20">
       <div className="bento-panel p-5 sm:p-6">
         {/* Header */}
         <div
@@ -126,10 +126,10 @@ export function PatchBay({
                             : "border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)]"
                         }`}
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="flex min-w-0 items-start gap-2.5">
                           {/* Hardware jack indicator */}
                           <span
-                            className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border"
+                            className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border"
                             style={{
                               borderColor: isActive
                                 ? "var(--signal)"
@@ -147,15 +147,16 @@ export function PatchBay({
                           </span>
 
                           <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-baseline gap-1.5">
                               <span
-                                className="font-mono text-[10px]"
+                                className="shrink-0 whitespace-nowrap font-mono text-[10px]"
                                 style={{ color: "var(--text-muted)" }}
                               >
                                 {socket.code}
                               </span>
                               <span
-                                className="truncate font-mono text-xs font-semibold"
+                                title={socket.tag}
+                                className="break-words font-mono text-xs leading-tight font-semibold"
                                 style={{
                                   color: isActive ? "var(--signal)" : "var(--text)",
                                 }}

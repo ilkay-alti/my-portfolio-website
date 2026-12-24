@@ -86,7 +86,7 @@ export function ServicesContact({
   }
 
   return (
-    <section id="ch-06" aria-label={dict.ch06.channelLabel} className="scroll-mt-16">
+    <section id="ch-06" aria-label={dict.ch06.channelLabel} className="scroll-mt-20">
       <div className="bento-panel p-5 sm:p-6">
         <div
           className="border-b pb-4"

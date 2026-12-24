@@ -146,7 +146,7 @@ function LedMatrixConsoleInner({
       ref={sectionRef}
       id="ch-02"
       aria-label={isNewYear ? dict.ch02.channelLabelNewYear : dict.ch02.channelLabel}
-      className="scroll-mt-16"
+      className="scroll-mt-20"
     >
       <div className="bento-panel corner-mark winter-frost-cap p-4 sm:p-6">
         {/* Top Channel Bar */}
