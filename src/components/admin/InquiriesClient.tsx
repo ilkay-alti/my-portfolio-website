@@ -33,21 +33,21 @@ const STATUS_META: Record<
   },
   SCOPING: {
     label: "ANALİZ",
-    color: "#f59e0b",
-    bg: "rgba(245, 158, 11, 0.12)",
-    border: "rgba(245, 158, 11, 0.45)",
+    color: "var(--status-amber)",
+    bg: "var(--status-amber-bg)",
+    border: "var(--status-amber-border)",
   },
   PROPOSAL_SENT: {
     label: "TEKLİF GÖNDERİLDİ",
-    color: "#38bdf8",
-    bg: "rgba(56, 189, 248, 0.12)",
-    border: "rgba(56, 189, 248, 0.45)",
+    color: "var(--status-info)",
+    bg: "var(--status-info-bg)",
+    border: "var(--status-info-border)",
   },
   WON: {
     label: "ONAYLANDI",
-    color: "#22c55e",
-    bg: "rgba(34, 197, 94, 0.12)",
-    border: "rgba(34, 197, 94, 0.45)",
+    color: "var(--status-success)",
+    bg: "var(--status-success-bg)",
+    border: "var(--status-success-border)",
   },
   ARCHIVED: {
     label: "ARŞİV",
@@ -378,7 +378,7 @@ export function InquiriesClient({
                       disabled={saving}
                       onClick={deleteSelected}
                       className="mech-btn h-8 px-3 text-xs"
-                      style={{ color: "#ef4444" }}
+                      style={{ color: "var(--status-danger)" }}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       SİL

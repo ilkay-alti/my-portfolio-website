@@ -22,7 +22,10 @@ export function ConsoleToaster() {
           fontFamily: "var(--font-jetbrains-mono), monospace",
           fontSize: "11px",
           letterSpacing: "0.04em",
-          boxShadow: "0 12px 32px -12px rgba(0, 0, 0, 0.55)",
+          boxShadow:
+            theme === "dark"
+              ? "0 12px 32px -12px rgba(0, 0, 0, 0.55)"
+              : "0 12px 28px -12px rgba(15, 23, 42, 0.22)",
         },
       }}
     />

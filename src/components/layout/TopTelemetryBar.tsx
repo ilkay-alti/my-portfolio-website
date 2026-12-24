@@ -75,10 +75,10 @@ export function TopTelemetryBar() {
   const headerBg = isNewYear
     ? theme === "dark"
       ? "rgba(13, 18, 26, 0.9)"
-      : "rgba(238, 242, 247, 0.92)"
+      : "rgba(235, 240, 247, 0.96)"
     : theme === "dark"
       ? "rgba(20, 21, 24, 0.9)"
-      : "rgba(242, 239, 233, 0.92)";
+      : "rgba(238, 234, 226, 0.96)";
 
   return (
     <header

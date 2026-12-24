@@ -23,7 +23,7 @@ export default function GlobalErrorPage({
           style={{ borderColor: "var(--border)" }}
         >
           <span className="channel-tag flex items-center gap-2">
-            <AlertOctagon className="h-3.5 w-3.5" style={{ color: "#ef4444" }} />
+            <AlertOctagon className="h-3.5 w-3.5" style={{ color: "var(--status-danger)" }} />
             <span>{"ERR.500 // SİSTEM HATASI"}</span>
           </span>
           {error.digest && (

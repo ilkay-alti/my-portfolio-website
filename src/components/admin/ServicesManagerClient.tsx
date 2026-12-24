@@ -185,7 +185,7 @@ export function ServicesManagerClient({
                 type="button"
                 onClick={() => handleDelete(selectedId)}
                 className="mech-btn h-8 px-2.5"
-                style={{ color: "#ef4444" }}
+                style={{ color: "var(--status-danger)" }}
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>SİL</span>
@@ -379,7 +379,7 @@ export function ServicesManagerClient({
                     }))
                   }
                   className="mech-btn h-8 px-2 disabled:opacity-40 sm:col-span-1"
-                  style={{ color: "#ef4444" }}
+                  style={{ color: "var(--status-danger)" }}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

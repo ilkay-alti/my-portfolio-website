@@ -518,7 +518,7 @@ export function SettingsBackupClient({
                 disabled={saving}
                 onClick={clearResume}
                 className="mech-btn h-8 px-3 text-xs"
-                style={{ color: "#ef4444" }}
+                style={{ color: "var(--status-danger)" }}
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 KALDIR
@@ -597,14 +597,14 @@ export function SettingsBackupClient({
           <div
             className="border p-4 space-y-3"
             style={{
-              borderColor: "rgba(245, 158, 11, 0.55)",
-              backgroundColor: "rgba(245, 158, 11, 0.1)",
+              borderColor: "var(--status-amber-border)",
+              backgroundColor: "var(--status-amber-bg)",
             }}
           >
             <div className="flex items-start gap-2.5">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "#f59e0b" }} />
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "var(--status-amber)" }} />
               <div className="space-y-1 text-xs">
-                <p className="font-mono font-semibold" style={{ color: "#f59e0b" }}>
+                <p className="font-mono font-semibold" style={{ color: "var(--status-amber)" }}>
                   GERİ YÜKLEME ÖNİZLEMESİ: {backupPreview.fileName} (v
                   {backupPreview.schemaVersion})
                 </p>

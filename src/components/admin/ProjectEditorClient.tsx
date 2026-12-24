@@ -625,7 +625,7 @@ export function ProjectEditorClient({
                     updateField("caseStudy", { ...form.caseStudy, architecture: next });
                   }}
                   className="mech-btn h-8 px-2 lg:col-span-1"
-                  style={{ color: "#ef4444" }}
+                  style={{ color: "var(--status-danger)" }}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -695,7 +695,7 @@ export function ProjectEditorClient({
                     updateField("caseStudy", { ...form.caseStudy, telemetry: next });
                   }}
                   className="mech-btn h-8 px-2 sm:col-span-1"
-                  style={{ color: "#ef4444" }}
+                  style={{ color: "var(--status-danger)" }}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -752,7 +752,7 @@ export function ProjectEditorClient({
                     updateField("caseStudy", { ...form.caseStudy, outcomes: next });
                   }}
                   className="mech-btn h-8 px-2 sm:col-span-1"
-                  style={{ color: "#ef4444" }}
+                  style={{ color: "var(--status-danger)" }}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

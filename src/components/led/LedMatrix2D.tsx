@@ -56,17 +56,25 @@ function buildSpriteAtlas(
   const offRgb: [number, number, number] = winterMode
     ? isDark
       ? [29, 41, 58]
-      : [198, 211, 226]
+      : [196, 209, 225]
     : isDark
       ? [38, 42, 50]
       : [208, 201, 189];
   const accentRgb: [number, number, number] = isDark ? [242, 248, 255] : [20, 26, 36];
 
+  const commitRgb: [number, number, number] = isDark
+    ? palette.rgb
+    : palette.key === "orange"
+      ? [194, 65, 12]
+      : [20, 118, 56];
+  const reviewRgb: [number, number, number] = isDark ? palette.reviewRgb : [3, 105, 161];
+  const prRgb: [number, number, number] = isDark ? palette.prRgb : [161, 98, 7];
+
   const tagColors: Record<number, [number, number, number]> = {
     [LED_TAG.IDLE]: offRgb,
-    [LED_TAG.COMMIT]: palette.rgb,
-    [LED_TAG.REVIEW]: palette.reviewRgb,
-    [LED_TAG.PR]: palette.prRgb,
+    [LED_TAG.COMMIT]: commitRgb,
+    [LED_TAG.REVIEW]: reviewRgb,
+    [LED_TAG.PR]: prRgb,
     [LED_TAG.ACCENT]: accentRgb,
   };
 
@@ -98,7 +106,7 @@ function buildSpriteAtlas(
 
         const dieSize = 22;
         const dieOffset = (SPRITE_SIZE - dieSize) / 2;
-        ctx.fillStyle = isDark ? "rgba(10, 14, 21, 0.9)" : "rgba(165, 178, 195, 0.55)";
+        ctx.fillStyle = isDark ? "rgba(10, 14, 21, 0.9)" : "rgba(15, 23, 42, 0.16)";
         ctx.fillRect(dieOffset - 1, dieOffset - 1, dieSize + 2, dieSize + 2);
 
         if (tag === LED_TAG.IDLE || lvl === 0) {
@@ -252,10 +260,10 @@ export function LedMatrix2D({
       ctx.fillStyle = cur.winterMode
         ? isDark
           ? "#090e16"
-          : "#dce5f0"
+          : "#e4ecf5"
         : isDark
           ? "#0e1013"
-          : "#e3ddd2";
+          : "#ebe6dc";
       ctx.fillRect(0, 0, widthPx, heightPx);
 
       const padX = 16;

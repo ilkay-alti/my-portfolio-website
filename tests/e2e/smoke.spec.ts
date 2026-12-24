@@ -123,4 +123,108 @@ test.describe("MatrixFolio E2E Smoke Suite", () => {
     expect(res?.status()).toBe(404);
     await expect(page.getByText(/ERR\.404/i)).toBeVisible();
   });
+
+  test("light mode meets WCAG AA/AAA contrast across both editions and signals", async ({
+    page,
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    const combos = [
+      { edition: "newyear-2027", signal: "orange" },
+      { edition: "newyear-2027", signal: "green" },
+      { edition: "standard", signal: "orange" },
+      { edition: "standard", signal: "green" },
+    ] as const;
+
+    for (const combo of combos) {
+      const ratios = await page.evaluate(({ edition, signal }) => {
+        const root = document.documentElement;
+        root.setAttribute("data-theme", "light");
+        root.setAttribute("data-edition", edition);
+        root.setAttribute("data-signal", signal);
+
+        const parseColor = (raw: string): [number, number, number, number] => {
+          const v = raw.trim();
+          if (v.startsWith("#")) {
+            const hex = v.slice(1);
+            const full =
+              hex.length === 3
+                ? hex
+                    .split("")
+                    .map((c) => c + c)
+                    .join("")
+                : hex;
+            return [
+              parseInt(full.slice(0, 2), 16),
+              parseInt(full.slice(2, 4), 16),
+              parseInt(full.slice(4, 6), 16),
+              1,
+            ];
+          }
+          const m = v.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)/i);
+          if (!m) throw new Error(`Unsupported color: ${raw}`);
+          return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] !== undefined ? Number(m[4]) : 1];
+        };
+
+        const composite = (
+          fg: [number, number, number, number],
+          bg: [number, number, number] | [number, number, number, number]
+        ): [number, number, number] => {
+          const a = fg[3];
+          return [
+            fg[0] * a + bg[0] * (1 - a),
+            fg[1] * a + bg[1] * (1 - a),
+            fg[2] * a + bg[2] * (1 - a),
+          ];
+        };
+
+        const luminance = ([r, g, b]: [number, number, number]): number => {
+          const lin = (c: number) => {
+            const s = c / 255;
+            return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+          };
+          return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+        };
+
+        const contrast = (c1: [number, number, number], c2: [number, number, number]) => {
+          const l1 = luminance(c1);
+          const l2 = luminance(c2);
+          return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+        };
+
+        const cs = getComputedStyle(root);
+        const bg = parseColor(cs.getPropertyValue("--bg"));
+        const surface = composite(parseColor(cs.getPropertyValue("--surface")), bg);
+        const text = composite(parseColor(cs.getPropertyValue("--text")), surface);
+        const textMuted = composite(parseColor(cs.getPropertyValue("--text-muted")), surface);
+        const signalCol = composite(parseColor(cs.getPropertyValue("--signal")), surface);
+        const signalContrast = composite(
+          parseColor(cs.getPropertyValue("--signal-contrast")),
+          [signalCol[0], signalCol[1], signalCol[2], 1]
+        );
+        const signalReview = composite(parseColor(cs.getPropertyValue("--signal-review")), surface);
+        const signalPr = composite(parseColor(cs.getPropertyValue("--signal-pr")), surface);
+        const statusDanger = composite(parseColor(cs.getPropertyValue("--status-danger")), surface);
+
+        return {
+          textOnSurface: contrast(text, surface),
+          mutedOnSurface: contrast(textMuted, surface),
+          signalOnSurface: contrast(signalCol, surface),
+          signalContrastOnSignal: contrast(signalContrast, signalCol),
+          reviewOnSurface: contrast(signalReview, surface),
+          prOnSurface: contrast(signalPr, surface),
+          dangerOnSurface: contrast(statusDanger, surface),
+        };
+      }, combo);
+
+      const label = `${combo.edition}/${combo.signal}`;
+      expect(ratios.textOnSurface, `${label} --text`).toBeGreaterThanOrEqual(7.0);
+      expect(ratios.mutedOnSurface, `${label} --text-muted`).toBeGreaterThanOrEqual(4.5);
+      expect(ratios.signalOnSurface, `${label} --signal`).toBeGreaterThanOrEqual(4.5);
+      expect(ratios.signalContrastOnSignal, `${label} --signal-contrast`).toBeGreaterThanOrEqual(4.5);
+      expect(ratios.reviewOnSurface, `${label} --signal-review`).toBeGreaterThanOrEqual(4.5);
+      expect(ratios.prOnSurface, `${label} --signal-pr`).toBeGreaterThanOrEqual(4.5);
+      expect(ratios.dangerOnSurface, `${label} --status-danger`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
 });

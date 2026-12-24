@@ -379,7 +379,7 @@ export function AdminProjectsClient({
                           type="button"
                           onClick={() => handleDelete(p)}
                           className="mech-btn h-7 px-2"
-                          style={{ color: "#ef4444" }}
+                          style={{ color: "var(--status-danger)" }}
                           title="Sil"
                         >
                           <Trash2 className="h-3 w-3" />

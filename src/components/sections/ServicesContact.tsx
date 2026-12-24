@@ -314,7 +314,11 @@ export function ServicesContact({
                 {errorMsg && (
                   <div
                     className="border px-3 py-2 font-mono text-xs"
-                    style={{ borderColor: "#ef4444", color: "#ef4444" }}
+                    style={{
+                      borderColor: "var(--status-danger-border)",
+                      backgroundColor: "var(--status-danger-bg)",
+                      color: "var(--status-danger)",
+                    }}
                     role="alert"
                   >
                     {errorMsg}

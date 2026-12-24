@@ -62,7 +62,11 @@ export default async function AdminLoginPage({
         {errorText && (
           <div
             className="mt-4 flex items-start gap-2.5 border p-3 font-mono text-xs"
-            style={{ borderColor: "#ef4444", color: "#ef4444" }}
+            style={{
+              borderColor: "var(--status-danger-border)",
+              backgroundColor: "var(--status-danger-bg)",
+              color: "var(--status-danger)",
+            }}
             role="alert"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
