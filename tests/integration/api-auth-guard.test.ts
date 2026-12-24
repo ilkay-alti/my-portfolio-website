@@ -91,17 +91,19 @@ describe("GitHub OAuth Routes (/api/auth/github, callback, logout)", () => {
   });
 
   it("redirects to GitHub authorize URL and sets OAuth state cookie", async () => {
-    const res = await AuthGithubRoute.GET(new Request("http://localhost:3100/api/auth/github"));
+    const res = await AuthGithubRoute.GET();
     expect(res.status).toBe(307);
     const location = res.headers.get("location") || "";
     expect(location).toContain("https://github.com/login/oauth/authorize");
     expect(location).toContain("client_id=test-gh-client-id");
     expect(res.cookies.get(OAUTH_STATE_COOKIE)?.value).toBeTruthy();
 
-    // Missing config redirects to login error
+    // Missing config redirects to login error using canonical siteUrl
     delete process.env.GITHUB_CLIENT_SECRET;
-    const errRes = await AuthGithubRoute.GET(new Request("http://localhost:3100/api/auth/github"));
-    expect(errRes.headers.get("location")).toContain("error=oauth_not_configured");
+    const errRes = await AuthGithubRoute.GET();
+    expect(errRes.headers.get("location")).toBe(
+      "http://localhost:3100/admin/login?error=oauth_not_configured"
+    );
   });
 
   it("rejects invalid CSRF state on callback", async () => {
@@ -152,8 +154,9 @@ describe("GitHub OAuth Routes (/api/auth/github, callback, logout)", () => {
         )
     );
 
+    // Simulate Docker standalone behind reverse proxy (internal request.url is 0.0.0.0:3000)
     const res = await AuthCallbackRoute.GET(
-      new Request("http://localhost:3100/api/auth/github/callback?code=ok&state=valid-state")
+      new Request("http://0.0.0.0:3000/api/auth/github/callback?code=ok&state=valid-state")
     );
     expect(res.headers.get("location")).toBe("http://localhost:3100/admin");
     expect(res.cookies.get(ADMIN_COOKIE_NAME)?.value).toContain(".");

@@ -2,10 +2,10 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getAdminCookieOptions, getOAuthConfigStatus, OAUTH_STATE_COOKIE } from "@/lib/auth";
 
-export async function GET(request: Request) {
+export async function GET() {
   const status = getOAuthConfigStatus();
   if (!status.configured) {
-    const loginUrl = new URL("/admin/login?error=oauth_not_configured", request.url);
+    const loginUrl = new URL("/admin/login?error=oauth_not_configured", status.siteUrl);
     return NextResponse.redirect(loginUrl);
   }
 

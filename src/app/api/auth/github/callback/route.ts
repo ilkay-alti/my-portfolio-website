@@ -19,10 +19,12 @@ export async function GET(request: Request) {
   const expectedState = cookieStore.get(OAUTH_STATE_COOKIE)?.value;
 
   if (!status.configured) {
-    return NextResponse.redirect(new URL("/admin/login?error=oauth_not_configured", request.url));
+    return NextResponse.redirect(
+      new URL("/admin/login?error=oauth_not_configured", status.siteUrl)
+    );
   }
   if (!code || !state || !expectedState || state !== expectedState) {
-    return NextResponse.redirect(new URL("/admin/login?error=invalid_state", request.url));
+    return NextResponse.redirect(new URL("/admin/login?error=invalid_state", status.siteUrl));
   }
 
   // Exchange authorization code for GitHub access token
@@ -42,7 +44,9 @@ export async function GET(request: Request) {
   });
 
   if (!tokenRes.ok) {
-    return NextResponse.redirect(new URL("/admin/login?error=token_exchange_failed", request.url));
+    return NextResponse.redirect(
+      new URL("/admin/login?error=token_exchange_failed", status.siteUrl)
+    );
   }
 
   const tokenJson = (await tokenRes.json()) as {
@@ -50,7 +54,7 @@ export async function GET(request: Request) {
     error?: string;
   };
   if (!tokenJson.access_token) {
-    return NextResponse.redirect(new URL("/admin/login?error=no_access_token", request.url));
+    return NextResponse.redirect(new URL("/admin/login?error=no_access_token", status.siteUrl));
   }
 
   // Verify GitHub user identity
@@ -64,7 +68,9 @@ export async function GET(request: Request) {
   });
 
   if (!userRes.ok) {
-    return NextResponse.redirect(new URL("/admin/login?error=profile_fetch_failed", request.url));
+    return NextResponse.redirect(
+      new URL("/admin/login?error=profile_fetch_failed", status.siteUrl)
+    );
   }
 
   const ghUser = (await userRes.json()) as {
@@ -78,7 +84,7 @@ export async function GET(request: Request) {
     const denied = NextResponse.redirect(
       new URL(
         `/admin/login?error=forbidden_user&attempted=${encodeURIComponent(ghUser.login || "unknown")}`,
-        request.url
+        status.siteUrl
       )
     );
     denied.cookies.delete(OAUTH_STATE_COOKIE);
@@ -92,7 +98,7 @@ export async function GET(request: Request) {
     accessToken: tokenJson.access_token,
   });
 
-  const okRes = NextResponse.redirect(new URL("/admin", request.url));
+  const okRes = NextResponse.redirect(new URL("/admin", status.siteUrl));
   okRes.cookies.delete(OAUTH_STATE_COOKIE);
   okRes.cookies.set(ADMIN_COOKIE_NAME, sessionValue, getAdminCookieOptions());
   return okRes;
