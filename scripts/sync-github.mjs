@@ -12,8 +12,15 @@ import fs from "node:fs";
 import path from "node:path";
 
 const GRAPHQL_ENDPOINT = "https://api.github.com/graphql";
-const TOKEN = process.env.GH_TELEMETRY_PAT || process.env.GITHUB_TOKEN;
-const USERNAME = process.env.GITHUB_USERNAME;
+const PAT_TOKEN = (process.env.GH_TELEMETRY_PAT || "").trim();
+const FALLBACK_TOKEN = (process.env.GITHUB_TOKEN || "").trim();
+const TOKEN = PAT_TOKEN || FALLBACK_TOKEN;
+const TOKEN_SOURCE = PAT_TOKEN
+  ? "GH_TELEMETRY_PAT"
+  : FALLBACK_TOKEN
+    ? "GITHUB_TOKEN (public contributions; add GH_TELEMETRY_PAT secret for private contributions)"
+    : "";
+const USERNAME = (process.env.GITHUB_USERNAME || "").trim();
 
 const OUT_DIR = path.join(process.cwd(), "public", "data");
 const JSON_PATH = path.join(OUT_DIR, "github-telemetry.json");
@@ -173,6 +180,7 @@ async function main() {
     );
     process.exit(1);
   }
+  console.log(`Auth source: ${TOKEN_SOURCE}`);
 
   const toDate = new Date();
   const fromDate = new Date(toDate);
