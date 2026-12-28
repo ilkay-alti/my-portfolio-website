@@ -84,6 +84,8 @@ export interface Dictionary {
     sourceCode: string;
     filteredNotice: string;
     clearFilter: string;
+    latestRelease: string;
+    updatedAt: string;
   };
   ch04: {
     channelLabel: string;
@@ -171,6 +173,10 @@ export interface Dictionary {
     requestSimilar: string;
     nextModule: string;
     prevModule: string;
+    releases: string;
+    lastUpdated: string;
+    prerelease: string;
+    viewRelease: string;
   };
   footer: {
     telemetrySync: string;

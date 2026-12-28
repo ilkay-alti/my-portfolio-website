@@ -16,6 +16,7 @@ import * as UploadRoute from "@/app/api/admin/upload/route";
 import * as BackupRoute from "@/app/api/admin/backup/route";
 import * as GithubSyncRoute from "@/app/api/admin/github/sync/route";
 import * as GithubReposRoute from "@/app/api/admin/github/repos/route";
+import * as GithubAutoSyncRoute from "@/app/api/admin/github/auto-sync/route";
 import * as AuthGithubRoute from "@/app/api/auth/github/route";
 import * as AuthCallbackRoute from "@/app/api/auth/github/callback/route";
 import * as AuthLogoutRoute from "@/app/api/auth/logout/route";
@@ -59,9 +60,12 @@ describe("Admin API Auth Guard Matrix (401 without session)", () => {
       BackupRoute.POST(req()),
       GithubSyncRoute.POST(),
       GithubReposRoute.GET(),
+      GithubAutoSyncRoute.GET(),
+      GithubAutoSyncRoute.PATCH(req()),
+      GithubAutoSyncRoute.POST(),
     ]);
 
-    expect(responses).toHaveLength(24);
+    expect(responses).toHaveLength(27);
     for (const res of responses) {
       expect(res.status).toBe(401);
     }

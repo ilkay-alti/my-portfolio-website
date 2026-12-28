@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
+  Clock,
   Download,
   FolderPlus,
   GitBranch,
@@ -26,6 +28,15 @@ interface AdminOverviewClientProps {
   };
   githubUsername: string;
   initialTelemetry: GitHubTelemetry;
+  autoSyncSummary?: {
+    enabled: boolean;
+    intervalHours: number;
+    dailyHourTr: number;
+    lastRunAt: string | null;
+    lastStatus: string | null;
+    nextRunAt: string | null;
+    lastCreatedCount: number;
+  };
   recentInquiries: Array<{
     id: string;
     dispatchId: string;
@@ -41,9 +52,12 @@ export function AdminOverviewClient({
   stats,
   githubUsername,
   initialTelemetry,
+  autoSyncSummary,
   recentInquiries,
 }: AdminOverviewClientProps) {
+  const router = useRouter();
   const [syncing, setSyncing] = useState(false);
+  const [runningFullSync, setRunningFullSync] = useState(false);
   const [telemetry, setTelemetry] = useState({
     source: initialTelemetry.source,
     username: initialTelemetry.username,
@@ -73,6 +87,26 @@ export function AdminOverviewClient({
       toast.error("Bağlantı hatası oluştu.");
     } finally {
       setSyncing(false);
+    }
+  }
+
+  async function handleFullAutoSync() {
+    setRunningFullSync(true);
+    try {
+      const res = await fetch("/api/admin/github/auto-sync", { method: "POST" });
+      const json = await res.json();
+      if (!res.ok) {
+        toast.error(json.error || "Tam senkron başarısız.");
+      } else {
+        toast.success(
+          `TAM SENKRON // +${json.entry.createdCount} yeni proje, ~${json.entry.updatedCount} güncellendi`
+        );
+        router.refresh();
+      }
+    } catch {
+      toast.error("Bağlantı hatası oluştu.");
+    } finally {
+      setRunningFullSync(false);
     }
   }
 
@@ -187,6 +221,56 @@ export function AdminOverviewClient({
             </div>
           </div>
         </div>
+
+        {/* Daily Auto-Sync Status Strip */}
+        {autoSyncSummary && (
+          <div
+            className="bento-inset mt-3 flex flex-wrap items-center justify-between gap-3 p-3"
+          >
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+              <Clock className="h-3.5 w-3.5" style={{ color: "var(--signal)" }} />
+              <span className="font-semibold">
+                OTOMATİK PROJE SENKRONU:{" "}
+                <span
+                  style={{
+                    color: autoSyncSummary.enabled
+                      ? "var(--status-success)"
+                      : "var(--text-muted)",
+                  }}
+                >
+                  {autoSyncSummary.enabled
+                    ? autoSyncSummary.intervalHours === 24
+                      ? `HER GÜN ${String(autoSyncSummary.dailyHourTr).padStart(2, "0")}:00 TR`
+                      : `HER ${autoSyncSummary.intervalHours} SAAT`
+                    : "DURAKLATILDI"}
+                </span>
+              </span>
+              {autoSyncSummary.nextRunAt && (
+                <span style={{ color: "var(--text-muted)" }}>
+                  · Sonraki: {autoSyncSummary.nextRunAt.slice(0, 16).replace("T", " ")}Z
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleFullAutoSync}
+                disabled={runningFullSync}
+                className="mech-btn h-7 px-2.5 text-[10px] disabled:opacity-60"
+              >
+                <RefreshCw className={`h-3 w-3 ${runningFullSync ? "animate-spin" : ""}`} />
+                <span>{runningFullSync ? "ÇEKİLİYOR..." : "PROJELERİ + MATRİSİ ŞİMDİ ÇEK"}</span>
+              </button>
+              <Link
+                href="/admin/projects?tab=autosync"
+                className="mech-btn h-7 px-2.5 text-[10px]"
+              >
+                AYARLAR &amp; GEÇMİŞ →
+              </Link>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Quick Actions + Recent Inquiries */}

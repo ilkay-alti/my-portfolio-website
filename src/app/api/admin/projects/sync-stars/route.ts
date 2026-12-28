@@ -9,16 +9,12 @@ export async function POST() {
   if (auth.error) return auth.error;
 
   const profile = await getSiteProfile();
-  const token = auth.session.accessToken || process.env.GH_TELEMETRY_PAT || "";
+  const token = (auth.session.accessToken || process.env.GH_TELEMETRY_PAT || "").trim();
   const username = profile.githubUsername || auth.session.login;
-
-  if (!token) {
-    return NextResponse.json({ error: "GitHub token bulunamadı." }, { status: 400 });
-  }
 
   try {
     const [repos, projects] = await Promise.all([
-      fetchGitHubRepositories(token, username),
+      fetchGitHubRepositories(token || undefined, username),
       prisma.project.findMany(),
     ]);
 

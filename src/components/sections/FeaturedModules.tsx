@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ExternalLink, X } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Tag, X } from "lucide-react";
 import { GitHubIcon } from "@/components/icons/BrandIcons";
 import { getFeaturedProjects } from "@/data/projects";
-import type { PortfolioProjectWithMeta } from "@/lib/portfolio-data";
+import { formatReleaseDate, type PortfolioProjectWithMeta } from "@/lib/portfolio-types";
 import { useConsole } from "@/components/providers/ConsoleProvider";
 import { handleSpotlightMove } from "@/components/motion/RevealSection";
 
@@ -107,9 +107,29 @@ export function FeaturedModules({
                       <span style={{ color: "var(--text-muted)" }}>{project.category}</span>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-1.5">
+                      {project.releaseInfo?.latestRelease && (
+                        <a
+                          href={project.releaseInfo.latestRelease.htmlUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          title={`${project.releaseInfo.latestRelease.name} · ${formatReleaseDate(
+                            project.releaseInfo.latestRelease.publishedAt,
+                            locale
+                          )}`}
+                          className="inline-flex items-center gap-1 whitespace-nowrap border px-1.5 py-0.5 text-[10px] font-bold hover:opacity-85"
+                          style={{
+                            borderColor: "var(--signal-border)",
+                            backgroundColor: "var(--signal-dim)",
+                            color: "var(--signal)",
+                          }}
+                        >
+                          <Tag className="h-2.5 w-2.5" />
+                          <span>{project.releaseInfo.latestRelease.tagName}</span>
+                        </a>
+                      )}
                       <span
-                        className="border px-1.5 py-0.5 text-[10px]"
+                        className="whitespace-nowrap border px-1.5 py-0.5 text-[10px]"
                         style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
                       >
                         {project.status} · {project.year}
@@ -188,6 +208,35 @@ export function FeaturedModules({
                       );
                     })}
                   </div>
+
+                  {/* Release / Last Activity Stamp */}
+                  {project.releaseInfo && (
+                    <div
+                      className="mt-3 flex flex-wrap items-center gap-2 font-mono text-[10px]"
+                      style={{ color: "var(--text-muted)" }}
+                    >
+                      {project.releaseInfo.latestRelease ? (
+                        <span>
+                          {dict.ch03.latestRelease}:{" "}
+                          <strong style={{ color: "var(--signal)" }}>
+                            {project.releaseInfo.latestRelease.tagName}
+                          </strong>{" "}
+                          ·{" "}
+                          {formatReleaseDate(
+                            project.releaseInfo.latestRelease.publishedAt,
+                            locale
+                          )}
+                        </span>
+                      ) : (
+                        project.releaseInfo.lastPushedAt && (
+                          <span>
+                            {dict.ch03.updatedAt}:{" "}
+                            {formatReleaseDate(project.releaseInfo.lastPushedAt, locale)}
+                          </span>
+                        )
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Action Strip */}

@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import {
   ArrowDown,
   ArrowUp,
+  Ban,
+  Clock,
   ExternalLink,
   Eye,
   EyeOff,
@@ -19,6 +21,16 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { GitHubRepoItem } from "@/lib/github-sync";
+import {
+  DEFAULT_AUTO_SYNC_CONFIG,
+  EMPTY_AUTO_SYNC_STATE,
+  type GitHubAutoSyncConfig,
+  type GitHubAutoSyncState,
+} from "@/lib/github-auto-sync-types";
+import {
+  GitHubAutoSyncPanel,
+  type AutoSyncCapabilities,
+} from "./GitHubAutoSyncPanel";
 
 export interface AdminProjectRow {
   id: string;
@@ -34,23 +46,34 @@ export interface AdminProjectRow {
   stars: number | null;
   impactScore: number;
   githubRepoFullName: string | null;
+  latestReleaseTag?: string | null;
   tagNames: string[];
 }
 
 interface EnrichedRepo extends GitHubRepoItem {
   importedProjectId: string | null;
   importedSlug: string | null;
+  isIgnored?: boolean;
+}
+
+export interface InitialAutoSyncProp {
+  config: GitHubAutoSyncConfig;
+  state: GitHubAutoSyncState;
+  nextRunAt: string | null;
+  capabilities: AutoSyncCapabilities;
 }
 
 export function AdminProjectsClient({
   initialProjects,
   initialTab = "list",
+  initialAutoSync,
 }: {
   initialProjects: AdminProjectRow[];
-  initialTab?: "list" | "github";
+  initialTab?: "list" | "github" | "autosync";
+  initialAutoSync?: InitialAutoSyncProp;
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"list" | "github">(initialTab);
+  const [tab, setTab] = useState<"list" | "github" | "autosync">(initialTab);
   const [projects, setProjects] = useState<AdminProjectRow[]>(initialProjects);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -110,16 +133,52 @@ export function AdminProjectsClient({
   }
 
   async function handleDelete(project: AdminProjectRow) {
-    if (!window.confirm(`"${project.name}" (${project.serialCode}) kalıcı olarak silinsin mi?`)) {
+    const confirmMsg = project.githubRepoFullName
+      ? `"${project.name}" (${project.serialCode}) kalıcı olarak silinsin mi? (${project.githubRepoFullName} otomatik senkron yoksayılanlara eklenecek.)`
+      : `"${project.name}" (${project.serialCode}) kalıcı olarak silinsin mi?`;
+    if (!window.confirm(confirmMsg)) {
       return;
     }
-    const res = await fetch(`/api/admin/projects/${project.id}`, { method: "DELETE" });
+    const query = project.githubRepoFullName ? "?ignoreRepo=1" : "";
+    const res = await fetch(`/api/admin/projects/${project.id}${query}`, { method: "DELETE" });
     if (!res.ok) {
       toast.error("Proje silinemedi.");
       return;
     }
     setProjects((prev) => prev.filter((p) => p.id !== project.id));
-    toast.success(`${project.serialCode} silindi.`);
+    toast.success(
+      project.githubRepoFullName
+        ? `${project.serialCode} silindi ve ${project.githubRepoFullName} yoksayılanlara eklendi.`
+        : `${project.serialCode} silindi.`
+    );
+    router.refresh();
+  }
+
+  async function handleToggleIgnoreRepo(repo: EnrichedRepo) {
+    const nextIgnored = !repo.isIgnored;
+    const res = await fetch("/api/admin/github/auto-sync", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(
+        nextIgnored
+          ? { addIgnoredRepo: repo.fullName }
+          : { removeIgnoredRepo: repo.fullName }
+      ),
+    });
+    if (!res.ok) {
+      toast.error("Yoksayma durumu güncellenemedi.");
+      return;
+    }
+    setRepos((prev) =>
+      prev
+        ? prev.map((r) => (r.id === repo.id ? { ...r, isIgnored: nextIgnored } : r))
+        : prev
+    );
+    toast.success(
+      nextIgnored
+        ? `${repo.fullName} otomatik senkron için yoksayıldı.`
+        : `${repo.fullName} yoksayılanlardan çıkarıldı.`
+    );
     router.refresh();
   }
 
@@ -203,6 +262,14 @@ export function AdminProjectsClient({
             <GitBranch className="h-3.5 w-3.5" />
             <span>GİTHUB&apos;DAN REPO İÇE AKTAR</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setTab("autosync")}
+            className={`mech-btn h-8 px-3 ${tab === "autosync" ? "mech-btn-active" : ""}`}
+          >
+            <Clock className="h-3.5 w-3.5" />
+            <span>OTOMATİK SENKRON</span>
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -222,7 +289,14 @@ export function AdminProjectsClient({
         </div>
       </div>
 
-      {tab === "list" ? (
+      {tab === "autosync" ? (
+        <GitHubAutoSyncPanel
+          initialConfig={initialAutoSync?.config ?? DEFAULT_AUTO_SYNC_CONFIG}
+          initialState={initialAutoSync?.state ?? EMPTY_AUTO_SYNC_STATE}
+          initialNextRunAt={initialAutoSync?.nextRunAt ?? null}
+          capabilities={initialAutoSync?.capabilities}
+        />
+      ) : tab === "list" ? (
         <>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-wrap gap-1.5">
@@ -301,11 +375,23 @@ export function AdminProjectsClient({
                       </div>
                     </td>
                     <td className="px-3 py-2.5">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono font-bold" style={{ color: "var(--signal)" }}>
                           {p.serialCode}
                         </span>
                         <span className="font-semibold">{p.name}</span>
+                        {p.latestReleaseTag && (
+                          <span
+                            className="border px-1.5 py-0.5 font-mono text-[10px] font-bold"
+                            style={{
+                              borderColor: "var(--signal-border)",
+                              backgroundColor: "var(--signal-dim)",
+                              color: "var(--signal)",
+                            }}
+                          >
+                            {p.latestReleaseTag}
+                          </span>
+                        )}
                       </div>
                       <div className="mt-0.5 font-mono text-[10px]" style={{ color: "var(--text-muted)" }}>
                         /{p.slug} · {p.year} · ★ {p.stars ?? p.impactScore}
@@ -500,13 +586,26 @@ export function AdminProjectsClient({
                         İÇE AKTARILDI · DÜZENLE
                       </Link>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => importRepo(repo)}
-                        className="mech-btn mech-btn-signal h-7 px-3 text-[10px]"
-                      >
-                        İÇE AKTAR & DÜZENLE
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleIgnoreRepo(repo)}
+                          className={`mech-btn h-7 px-2 text-[10px] ${
+                            repo.isIgnored ? "mech-btn-active" : ""
+                          }`}
+                          title="Günlük otomatik senkrondan hariç tut"
+                        >
+                          <Ban className="h-3 w-3" />
+                          <span>{repo.isIgnored ? "YOKSAYILDI" : "YOKSAY"}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => importRepo(repo)}
+                          className="mech-btn mech-btn-signal h-7 px-3 text-[10px]"
+                        >
+                          İÇE AKTAR & DÜZENLE
+                        </button>
+                      </div>
                     )}
                   </div>
                 </div>

@@ -10,6 +10,11 @@ import { TagManagerClient, type AdminTagRow } from "@/components/admin/TagManage
 import { ServicesManagerClient, type AdminServiceRow } from "@/components/admin/ServicesManagerClient";
 import { InquiriesClient, type AdminInquiryRow } from "@/components/admin/InquiriesClient";
 import { SettingsBackupClient } from "@/components/admin/SettingsBackupClient";
+import { GitHubAutoSyncPanel } from "@/components/admin/GitHubAutoSyncPanel";
+import {
+  DEFAULT_AUTO_SYNC_CONFIG,
+  EMPTY_AUTO_SYNC_STATE,
+} from "@/lib/github-auto-sync";
 import { DEFAULT_SITE_PROFILE } from "@/lib/portfolio-types";
 import type { GitHubTelemetry } from "@/lib/telemetry";
 
@@ -262,6 +267,63 @@ describe("Admin Console UI Components", () => {
       expect(global.fetch).toHaveBeenCalledWith(
         "/api/admin/settings",
         expect.objectContaining({ method: "PATCH" })
+      )
+    );
+  });
+
+  it("GitHubAutoSyncPanel saves schedule settings, adds ignored repo, and triggers manual sync", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({
+            ok: true,
+            config: DEFAULT_AUTO_SYNC_CONFIG,
+            state: EMPTY_AUTO_SYNC_STATE,
+            nextRunAt: "2026-12-30T01:00:00.000Z",
+            entry: {
+              createdCount: 1,
+              updatedCount: 2,
+              skippedCount: 0,
+            },
+          }),
+          { status: 200 }
+        )
+      )
+    );
+
+    render(
+      <GitHubAutoSyncPanel
+        initialConfig={DEFAULT_AUTO_SYNC_CONFIG}
+        initialState={EMPTY_AUTO_SYNC_STATE}
+        initialNextRunAt="2026-12-30T01:00:00.000Z"
+        capabilities={{ hasPatToken: true, hasCronSecret: false, hasWebhookSecret: false }}
+      />
+    );
+
+    expect(screen.getByText(/GÜNLÜK OTOMATİK SENKRON/i)).toBeInTheDocument();
+
+    await user.type(
+      screen.getByPlaceholderText(/my-portfolio-website/i),
+      "ilkay-alti/my-portfolio-website"
+    );
+    await user.click(screen.getByRole("button", { name: /YOKSAYILANLARA EKLE/i }));
+    expect(screen.getByText("ilkay-alti/my-portfolio-website")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /AYARLARI KAYDET/i }));
+    await waitFor(() =>
+      expect(global.fetch).toHaveBeenCalledWith(
+        "/api/admin/github/auto-sync",
+        expect.objectContaining({ method: "PATCH" })
+      )
+    );
+
+    await user.click(screen.getByRole("button", { name: /ŞİMDİ TAM SENKRON ÇALIŞTIR/i }));
+    await waitFor(() =>
+      expect(global.fetch).toHaveBeenCalledWith(
+        "/api/admin/github/auto-sync",
+        expect.objectContaining({ method: "POST" })
       )
     );
   });

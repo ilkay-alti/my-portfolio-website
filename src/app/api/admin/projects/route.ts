@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { adminProjectSchema } from "@/lib/admin-schemas";
+import { parseGitHubRepoFullName } from "@/lib/github-sync";
 import { revalidatePortfolioPaths } from "@/lib/portfolio-data";
 
 export async function GET() {
@@ -63,7 +64,8 @@ export async function POST(request: Request) {
         year: data.year,
         impactScore: data.impactScore,
         stars: data.stars ?? null,
-        githubRepoFullName: data.githubRepoFullName || null,
+        githubRepoFullName:
+          data.githubRepoFullName || parseGitHubRepoFullName(data.repoUrl) || null,
         repoUrl: data.repoUrl || null,
         liveUrl: data.liveUrl || null,
         coverImageUrl: data.coverImageUrl || null,

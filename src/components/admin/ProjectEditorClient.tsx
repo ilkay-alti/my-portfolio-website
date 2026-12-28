@@ -316,13 +316,35 @@ export function ProjectEditorClient({
             <span className="channel-tag mb-1 block">GITHUB REPO URL</span>
             <input
               value={form.repoUrl}
-              onChange={(e) => updateField("repoUrl", e.target.value)}
+              onChange={(e) => {
+                const nextUrl = e.target.value;
+                setForm((prev) => {
+                  let nextFullName = prev.githubRepoFullName;
+                  if (!nextFullName) {
+                    const m = nextUrl
+                      .trim()
+                      .match(/^https?:\/\/(?:www\.)?github\.com\/([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+?)(?:\.git|\/|$)/i);
+                    if (m) nextFullName = m[1];
+                  }
+                  return { ...prev, repoUrl: nextUrl, githubRepoFullName: nextFullName };
+                });
+              }}
               placeholder="https://github.com/ilkay-alti/..."
               className="bento-inset w-full px-3 py-2 font-mono text-xs"
             />
           </label>
 
-          <label className="block lg:col-span-2">
+          <label className="block">
+            <span className="channel-tag mb-1 block">GITHUB REPO (OWNER/REPO)</span>
+            <input
+              value={form.githubRepoFullName}
+              onChange={(e) => updateField("githubRepoFullName", e.target.value)}
+              placeholder="ilkay-alti/repo-adi"
+              className="bento-inset w-full px-3 py-2 font-mono text-xs"
+            />
+          </label>
+
+          <label className="block">
             <span className="channel-tag mb-1 block">CANLI DEMO URL (OPSİYONEL)</span>
             <input
               value={form.liveUrl}

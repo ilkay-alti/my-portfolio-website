@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
 import { fetchGitHubRepositories } from "@/lib/github-sync";
+import { getGitHubAutoSyncConfig, isRepoIgnored } from "@/lib/github-auto-sync";
 import { prisma } from "@/lib/prisma";
 import { getSiteProfile } from "@/lib/portfolio-data";
 
@@ -9,22 +10,16 @@ export async function GET() {
   if (auth.error) return auth.error;
 
   const profile = await getSiteProfile();
-  const token = auth.session.accessToken || process.env.GH_TELEMETRY_PAT || "";
+  const token = (auth.session.accessToken || process.env.GH_TELEMETRY_PAT || "").trim();
   const username = profile.githubUsername || auth.session.login;
 
-  if (!token) {
-    return NextResponse.json(
-      { error: "GitHub erişim belirteci bulunamadı." },
-      { status: 400 }
-    );
-  }
-
   try {
-    const [repos, existingProjects] = await Promise.all([
-      fetchGitHubRepositories(token, username),
+    const [repos, existingProjects, autoSyncConfig] = await Promise.all([
+      fetchGitHubRepositories(token || undefined, username),
       prisma.project.findMany({
         select: { id: true, slug: true, githubRepoFullName: true, repoUrl: true },
       }),
+      getGitHubAutoSyncConfig(),
     ]);
 
     const importedByFullName = new Map<string, { id: string; slug: string }>();
@@ -47,6 +42,7 @@ export async function GET() {
         ...repo,
         importedProjectId: match?.id ?? null,
         importedSlug: match?.slug ?? null,
+        isIgnored: isRepoIgnored(repo, autoSyncConfig.ignoredRepos),
       };
     });
 

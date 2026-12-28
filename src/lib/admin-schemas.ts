@@ -118,3 +118,29 @@ export const adminSiteProfileSchema = z.object({
   defaultEdition: z.enum(["newyear-2027", "standard"]).default("newyear-2027"),
   resumeUrl: z.string().trim().max(300).default(""),
 });
+
+export const adminAutoSyncConfigSchema = z.object({
+  enabled: z.boolean(),
+  intervalHours: z.coerce.number().int().min(1).max(168),
+  dailyHourTr: z.coerce.number().int().min(0).max(23),
+  autoPublishNew: z.boolean(),
+  excludeForks: z.boolean(),
+  excludeArchived: z.boolean(),
+  includePrivate: z.boolean(),
+  onlyOwned: z.boolean(),
+  minStars: z.coerce.number().int().min(0).max(100000),
+  requiredTopic: z.string().trim().max(64),
+  autoCreateMissingTags: z.boolean(),
+  fetchReadmeFallback: z.boolean(),
+  syncTelemetryToo: z.boolean(),
+  syncReleasesToo: z.boolean().default(true),
+  ignoredRepos: z.array(z.string().trim().min(1).max(160)).max(200),
+  webhookUrl: z
+    .string()
+    .trim()
+    .max(400)
+    .refine(
+      (v) => v === "" || /^https?:\/\//i.test(v),
+      "Geçerli bir http(s) webhook URL girin."
+    ),
+});

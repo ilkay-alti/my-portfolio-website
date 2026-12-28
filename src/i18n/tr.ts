@@ -148,6 +148,8 @@ export const tr: Dictionary = {
     sourceCode: "REPO",
     filteredNotice: "PATCH BAY FİLTRESİ AKTİF",
     clearFilter: "FİLTREYİ TEMİZLE",
+    latestRelease: "SÜRÜM",
+    updatedAt: "GÜNCELLENDİ",
   },
   ch04: {
     channelLabel: "CH.04 // PROJE & REPO TABLOSU",
@@ -241,6 +243,10 @@ export const tr: Dictionary = {
     requestSimilar: "BENZER SİSTEM İÇİN TEKLİF AL",
     nextModule: "SONRAKİ MODÜL",
     prevModule: "ÖNCEKİ MODÜL",
+    releases: "05 // SÜRÜM & CHANGELOG",
+    lastUpdated: "SON GÜNCELLEME",
+    prerelease: "ÖN SÜRÜM",
+    viewRelease: "GİTHUB RELEASE",
   },
   footer: {
     telemetrySync: "6 SAATLİK CI TELEMETRİ SENKRONU",

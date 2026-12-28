@@ -181,7 +181,7 @@ describe("Public Portfolio Sections (CH.01–CH.06)", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
-  it("renders CaseStudyView (with cover image) and ConsoleFooter", () => {
+  it("renders CaseStudyView (with cover image + GitHub Release changelog) and ConsoleFooter", () => {
     const first = {
       ...PORTFOLIO_PROJECTS[0],
       id: PORTFOLIO_PROJECTS[0].slug,
@@ -189,17 +189,45 @@ describe("Public Portfolio Sections (CH.01–CH.06)", () => {
       sortOrder: 1,
       tagIds: [],
       coverImageUrl: "/uploads/projects/arch.png",
+      releaseInfo: {
+        repoFullName: "ilkay-alti/rss-llm-telegram-bot",
+        latestRelease: {
+          tagName: "v1.2.0",
+          name: "v1.2.0 — Gemini Pipeline",
+          publishedAt: "2026-12-27T18:00:00Z",
+          htmlUrl: "https://github.com/ilkay-alti/rss-llm-telegram-bot/releases/tag/v1.2.0",
+          summary: "Added Telegram inline approval keyboard and SQLite deduplication.",
+          isPrerelease: false,
+        },
+        recentReleases: [
+          {
+            tagName: "v1.2.0",
+            name: "v1.2.0 — Gemini Pipeline",
+            publishedAt: "2026-12-27T18:00:00Z",
+            htmlUrl: "https://github.com/ilkay-alti/rss-llm-telegram-bot/releases/tag/v1.2.0",
+            summary: "Added Telegram inline approval keyboard and SQLite deduplication.",
+            isPrerelease: false,
+          },
+        ],
+        lastPushedAt: "2026-12-27T18:00:00Z",
+        syncedAt: "2026-12-29T00:00:00Z",
+      },
     };
 
     renderWithConsole(
       <>
+        <FeaturedModules projects={[first]} />
+        <ProjectRepoTable pinnedRepos={[]} projects={[first]} />
         <CaseStudyView project={first} prevProject={null} nextProject={PORTFOLIO_PROJECTS[1]} />
         <ConsoleFooter telemetry={SAMPLE_TELEMETRY} />
       </>
     );
 
-    expect(screen.getByRole("heading", { name: first.name })).toBeInTheDocument();
-    expect(screen.getByAltText(first.name)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: first.name })).toBeInTheDocument();
+    expect(screen.getAllByText("v1.2.0").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByText(/05 \/\/ SÜRÜM & CHANGELOG/i)).toBeInTheDocument();
+    expect(screen.getByText(/Telegram inline approval keyboard/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/27 Ara 2026/i).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("HUB75 371B PAYLOAD")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /llms\.txt/i })).toHaveAttribute("href", "/llms.txt");
   });

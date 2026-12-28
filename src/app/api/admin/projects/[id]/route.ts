@@ -3,6 +3,8 @@ import { z } from "zod";
 import { requireAdminApi } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { adminProjectSchema } from "@/lib/admin-schemas";
+import { addIgnoredGitHubRepo } from "@/lib/github-auto-sync";
+import { parseGitHubRepoFullName } from "@/lib/github-sync";
 import { revalidatePortfolioPaths } from "@/lib/portfolio-data";
 
 const quickPatchSchema = z.object({
@@ -92,7 +94,8 @@ export async function PATCH(
           year: data.year,
           impactScore: data.impactScore,
           stars: data.stars ?? null,
-          githubRepoFullName: data.githubRepoFullName || null,
+          githubRepoFullName:
+            data.githubRepoFullName || parseGitHubRepoFullName(data.repoUrl) || null,
           repoUrl: data.repoUrl || null,
           liveUrl: data.liveUrl || null,
           coverImageUrl: data.coverImageUrl || null,
@@ -127,17 +130,24 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireAdminApi();
   if (auth.error) return auth.error;
 
   const { id } = await context.params;
+  const ignoreRepo = new URL(req.url).searchParams.get("ignoreRepo") === "1";
+
   try {
     const deleted = await prisma.project.delete({ where: { id } });
+    let ignoredRepo: string | null = null;
+    if (ignoreRepo && deleted.githubRepoFullName) {
+      await addIgnoredGitHubRepo(deleted.githubRepoFullName);
+      ignoredRepo = deleted.githubRepoFullName;
+    }
     revalidatePortfolioPaths(deleted.slug);
-    return NextResponse.json({ ok: true, deletedId: id });
+    return NextResponse.json({ ok: true, deletedId: id, ignoredRepo });
   } catch {
     return NextResponse.json({ error: "Proje silinemedi veya bulunamadı." }, { status: 404 });
   }

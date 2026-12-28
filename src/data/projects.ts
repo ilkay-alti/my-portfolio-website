@@ -1,4 +1,5 @@
 import type { Locale } from "@/config/site";
+import type { ProjectReleaseInfo } from "@/lib/portfolio-types";
 
 export type ProjectCategory = "AI" | "3D" | "ESP32/IoT" | "Web";
 export type ProjectStatus = "PROD" | "LTS" | "BETA" | "R&D";
@@ -33,6 +34,7 @@ export interface PortfolioProject {
   stack: string[]; // Canonical tech tags linked to Patch Bay
   repoUrl?: string;
   liveUrl?: string;
+  releaseInfo?: ProjectReleaseInfo;
   caseStudy: {
     problem: LocalizedText;
     constraints: LocalizedText[];

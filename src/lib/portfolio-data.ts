@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { parseGitHubRepoFullName } from "./github-sync";
 import { prisma } from "./prisma";
 import {
   PORTFOLIO_PROJECTS,
@@ -11,6 +12,7 @@ import { STACK_SOCKETS, type StackGroupKey } from "@/data/stack";
 import {
   DEFAULT_SITE_PROFILE,
   type PortfolioProjectWithMeta,
+  type ProjectReleaseInfo,
   type ServicePackageRecord,
   type SiteProfileData,
   type TechTagRecord,
@@ -67,16 +69,34 @@ export async function getSiteProfile(): Promise<SiteProfileData> {
 
 export async function getPublishedProjects(): Promise<PortfolioProjectWithMeta[]> {
   try {
-    const rows = await prisma.project.findMany({
-      where: { published: true },
-      orderBy: [{ sortOrder: "asc" }, { year: "desc" }, { createdAt: "desc" }],
-      include: {
-        tags: {
-          include: { tag: true },
-          orderBy: { tag: { sortOrder: "asc" } },
+    const [rows, releasesSetting] = await Promise.all([
+      prisma.project.findMany({
+        where: { published: true },
+        orderBy: [{ sortOrder: "asc" }, { year: "desc" }, { createdAt: "desc" }],
+        include: {
+          tags: {
+            include: { tag: true },
+            orderBy: { tag: { sortOrder: "asc" } },
+          },
         },
-      },
-    });
+      }),
+      prisma.siteSetting.findUnique({
+        where: { key: "github_project_releases" },
+      }),
+    ]);
+
+    let releasesMap: Record<string, ProjectReleaseInfo> = {};
+    if (releasesSetting?.valueJson) {
+      try {
+        const parsed = JSON.parse(releasesSetting.valueJson) as Record<
+          string,
+          ProjectReleaseInfo
+        >;
+        if (parsed && typeof parsed === "object") releasesMap = parsed;
+      } catch {
+        releasesMap = {};
+      }
+    }
 
     if (rows.length === 0) {
       return PORTFOLIO_PROJECTS.map((p, idx) => ({
@@ -88,32 +108,40 @@ export async function getPublishedProjects(): Promise<PortfolioProjectWithMeta[]
       }));
     }
 
-    return rows.map((row) => ({
-      id: row.id,
-      slug: row.slug,
-      serialCode: row.serialCode,
-      name: row.name,
-      featured: row.featured,
-      published: row.published,
-      sortOrder: row.sortOrder,
-      category: row.category as ProjectCategory,
-      status: row.status as ProjectStatus,
-      year: row.year,
-      impactScore: row.impactScore,
-      stars: row.stars ?? undefined,
-      githubRepoFullName: row.githubRepoFullName ?? undefined,
-      repoUrl: row.repoUrl ?? undefined,
-      liveUrl: row.liveUrl ?? undefined,
-      coverImageUrl: row.coverImageUrl ?? undefined,
-      summary: { tr: row.summaryTr, en: row.summaryEn },
-      headlineMetric: {
-        label: { tr: row.headlineLabelTr, en: row.headlineLabelEn },
-        value: row.headlineValue,
-      },
-      stack: row.tags.map((pt) => pt.tag.name),
-      tagIds: row.tags.map((pt) => pt.tagId),
-      caseStudy: parseCaseStudy(row.caseStudyJson),
-    }));
+    return rows.map((row) => {
+      const repoKey = (
+        row.githubRepoFullName ||
+        parseGitHubRepoFullName(row.repoUrl) ||
+        ""
+      ).toLowerCase();
+      return {
+        id: row.id,
+        slug: row.slug,
+        serialCode: row.serialCode,
+        name: row.name,
+        featured: row.featured,
+        published: row.published,
+        sortOrder: row.sortOrder,
+        category: row.category as ProjectCategory,
+        status: row.status as ProjectStatus,
+        year: row.year,
+        impactScore: row.impactScore,
+        stars: row.stars ?? undefined,
+        githubRepoFullName: row.githubRepoFullName ?? undefined,
+        repoUrl: row.repoUrl ?? undefined,
+        liveUrl: row.liveUrl ?? undefined,
+        coverImageUrl: row.coverImageUrl ?? undefined,
+        releaseInfo: repoKey ? releasesMap[repoKey] : undefined,
+        summary: { tr: row.summaryTr, en: row.summaryEn },
+        headlineMetric: {
+          label: { tr: row.headlineLabelTr, en: row.headlineLabelEn },
+          value: row.headlineValue,
+        },
+        stack: row.tags.map((pt) => pt.tag.name),
+        tagIds: row.tags.map((pt) => pt.tagId),
+        caseStudy: parseCaseStudy(row.caseStudyJson),
+      };
+    });
   } catch {
     return PORTFOLIO_PROJECTS.map((p, idx) => ({
       ...p,

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { ProjectReleaseEntry } from "./portfolio-types";
 import type { GitHubTelemetry, PinnedRepo, TelemetryDay } from "./telemetry";
 
 const GRAPHQL_ENDPOINT = "https://api.github.com/graphql";
@@ -75,6 +76,7 @@ export interface GitHubRepoItem {
   id: number;
   name: string;
   fullName: string;
+  ownerLogin?: string;
   description: string;
   htmlUrl: string;
   homepage: string;
@@ -84,6 +86,7 @@ export interface GitHubRepoItem {
   topics: string[];
   isPrivate: boolean;
   isFork: boolean;
+  isArchived?: boolean;
   pushedAt: string;
   updatedAt: string;
 }
@@ -355,34 +358,231 @@ export async function syncGitHubTelemetryNow(
 }
 
 /**
- * Fetches authenticated user's GitHub repositories for 1-click import in /admin/projects.
+ * Parses either "owner/repo" or "https://github.com/owner/repo(.git|/tree/...)"
+ * into a normalized "owner/repo" string. Returns null for profile-only URLs or invalid inputs.
+ */
+export function parseGitHubRepoFullName(input: string | null | undefined): string | null {
+  if (!input) return null;
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+
+  let pathPart = trimmed;
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const url = new URL(trimmed);
+      const host = url.hostname.toLowerCase();
+      if (host !== "github.com" && host !== "www.github.com") return null;
+      pathPart = url.pathname.replace(/^\/+|\/+$/g, "");
+    } catch {
+      return null;
+    }
+  } else {
+    pathPart = trimmed.replace(/^\/+|\/+$/g, "");
+  }
+
+  const segments = pathPart.split("/").filter(Boolean);
+  if (segments.length < 2) return null;
+
+  const owner = segments[0];
+  const repo = segments[1].replace(/\.git$/i, "");
+  if (!/^[A-Za-z0-9_.-]+$/.test(owner) || !/^[A-Za-z0-9_.-]+$/.test(repo)) {
+    return null;
+  }
+  return `${owner}/${repo}`;
+}
+
+/**
+ * Extracts a clean plain-text summary paragraph from a repository README.md.
+ */
+export function extractReadmeSummary(markdown: string): string | null {
+  if (!markdown || !markdown.trim()) return null;
+
+  const cleaned = markdown
+    .replace(/<!--[\s\S]*?-->/g, "\n")
+    .replace(/```[\s\S]*?```/g, "\n")
+    .replace(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)/g, "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/<[^>]+>/g, " ");
+
+  const blocks = cleaned.split(/\r?\n\s*\r?\n/);
+
+  for (const block of blocks) {
+    const lines = block
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => {
+        if (!line) return false;
+        if (/^#{1,6}\s+/.test(line)) return false;
+        if (/^([-*_])\1{2,}$/.test(line)) return false;
+        if (/^\|.*\|$/.test(line)) return false;
+        return true;
+      })
+      .map((line) =>
+        line
+          .replace(/^>\s*/, "")
+          .replace(/^[-*+]\s+/, "")
+          .replace(/^\d+\.\s+/, "")
+          .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+          .replace(/[`*_~]/g, "")
+          .replace(/\s+/g, " ")
+          .trim()
+      )
+      .filter(Boolean);
+
+    const candidate = lines.join(" ").replace(/\s+/g, " ").trim();
+    if (candidate.length >= 24) {
+      if (candidate.length <= 260) return candidate;
+      const sliced = candidate.slice(0, 259);
+      const lastSpace = sliced.lastIndexOf(" ");
+      return `${(lastSpace > 180 ? sliced.slice(0, lastSpace) : sliced).trim()}…`;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Extracts a concise plain-text summary from GitHub Release markdown notes.
+ */
+export function extractReleaseSummary(body: string | null | undefined): string {
+  if (!body || !body.trim()) return "";
+  const fromParagraph = extractReadmeSummary(body);
+  if (fromParagraph) {
+    return fromParagraph.length <= 200
+      ? fromParagraph
+      : `${fromParagraph.slice(0, 199).trim()}…`;
+  }
+
+  const firstLine = body
+    .split(/\r?\n/)
+    .map((line) =>
+      line
+        .replace(/^#{1,6}\s+/, "")
+        .replace(/^[-*+]\s+/, "")
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replace(/[`*_~]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+    )
+    .find((line) => line.length > 0);
+
+  if (!firstLine) return "";
+  return firstLine.length <= 200 ? firstLine : `${firstLine.slice(0, 199).trim()}…`;
+}
+
+/**
+ * Fetches recent published (non-draft) GitHub Releases for a repository.
+ * Fails gracefully with [] on 404 or network issues.
+ */
+export async function fetchGitHubRepoReleases(
+  token: string | undefined,
+  fullName: string,
+  limit = 3
+): Promise<ProjectReleaseEntry[]> {
+  const cleanToken = (token || "").trim();
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "matrixfolio-admin-importer",
+  };
+  if (cleanToken) {
+    headers.Authorization = `Bearer ${cleanToken}`;
+  }
+
+  try {
+    const res = await fetch(
+      `${REST_ENDPOINT}/repos/${fullName}/releases?per_page=${Math.max(1, Math.min(limit, 10))}`,
+      { headers, cache: "no-store" }
+    );
+    if (!res.ok) return [];
+    const raw = (await res.json()) as Array<{
+      tag_name?: string;
+      name?: string | null;
+      published_at?: string | null;
+      created_at?: string | null;
+      html_url?: string;
+      body?: string | null;
+      draft?: boolean;
+      prerelease?: boolean;
+    }>;
+    if (!Array.isArray(raw)) return [];
+
+    return raw
+      .filter((r) => !r.draft && Boolean(r.tag_name) && Boolean(r.html_url))
+      .slice(0, limit)
+      .map((r) => ({
+        tagName: String(r.tag_name).trim(),
+        name: String(r.name || r.tag_name).trim(),
+        publishedAt: String(r.published_at || r.created_at || ""),
+        htmlUrl: String(r.html_url),
+        summary: extractReleaseSummary(r.body),
+        isPrerelease: Boolean(r.prerelease),
+      }));
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Fetches README.md raw text from GitHub and extracts a concise summary paragraph.
+ */
+export async function fetchGitHubRepoReadmeSummary(
+  token: string | undefined,
+  fullName: string
+): Promise<string | null> {
+  const cleanToken = (token || "").trim();
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github.raw+json",
+    "User-Agent": "matrixfolio-admin-importer",
+  };
+  if (cleanToken) {
+    headers.Authorization = `Bearer ${cleanToken}`;
+  }
+
+  try {
+    const res = await fetch(`${REST_ENDPOINT}/repos/${fullName}/readme`, {
+      headers,
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const raw = await res.text();
+    return extractReadmeSummary(raw);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Fetches user's GitHub repositories for 1-click import and automated daily sync.
+ * Works with an OAuth/PAT token or tokenless public fallback.
  */
 export async function fetchGitHubRepositories(
-  token: string,
-  username: string
+  token: string | undefined,
+  username: string,
+  options?: { includePrivate?: boolean }
 ): Promise<GitHubRepoItem[]> {
-  // Prefer /user/repos when using an OAuth token belonging to the owner so private repos also appear if granted
-  const url = `${REST_ENDPOINT}/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator`;
-  let res = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github+json",
-      "User-Agent": "matrixfolio-admin-importer",
-    },
-    cache: "no-store",
-  });
+  const cleanToken = (token || "").trim();
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "matrixfolio-admin-importer",
+  };
+  if (cleanToken) {
+    headers.Authorization = `Bearer ${cleanToken}`;
+  }
 
-  if (!res.ok) {
+  let res: Response;
+  if (cleanToken && options?.includePrivate !== false) {
+    const url = `${REST_ENDPOINT}/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator`;
+    res = await fetch(url, { headers, cache: "no-store" });
+    if (!res.ok) {
+      res = await fetch(
+        `${REST_ENDPOINT}/users/${encodeURIComponent(username)}/repos?per_page=100&sort=updated&type=owner`,
+        { headers, cache: "no-store" }
+      );
+    }
+  } else {
     res = await fetch(
-      `${REST_ENDPOINT}/users/${encodeURIComponent(username)}/repos?per_page=100&sort=updated`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github+json",
-          "User-Agent": "matrixfolio-admin-importer",
-        },
-        cache: "no-store",
-      }
+      `${REST_ENDPOINT}/users/${encodeURIComponent(username)}/repos?per_page=100&sort=updated&type=owner`,
+      { headers, cache: "no-store" }
     );
   }
 
@@ -395,6 +595,7 @@ export async function fetchGitHubRepositories(
     id: number;
     name: string;
     full_name: string;
+    owner?: { login?: string };
     description: string | null;
     html_url: string;
     homepage: string | null;
@@ -404,6 +605,7 @@ export async function fetchGitHubRepositories(
     topics?: string[];
     private: boolean;
     fork: boolean;
+    archived?: boolean;
     pushed_at: string | null;
     updated_at: string;
   }>;
@@ -412,6 +614,7 @@ export async function fetchGitHubRepositories(
     id: r.id,
     name: r.name,
     fullName: r.full_name,
+    ownerLogin: r.owner?.login || r.full_name.split("/")[0] || "",
     description: r.description || "",
     htmlUrl: r.html_url,
     homepage: r.homepage || "",
@@ -421,6 +624,7 @@ export async function fetchGitHubRepositories(
     topics: Array.isArray(r.topics) ? r.topics : [],
     isPrivate: Boolean(r.private),
     isFork: Boolean(r.fork),
+    isArchived: Boolean(r.archived),
     pushedAt: r.pushed_at || r.updated_at,
     updatedAt: r.updated_at,
   }));

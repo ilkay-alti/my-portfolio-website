@@ -1,6 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { loadTelemetryServer } from "@/lib/telemetry";
 import { getSiteProfile } from "@/lib/portfolio-data";
+import {
+  computeNextSyncAt,
+  getGitHubAutoSyncConfig,
+  getGitHubAutoSyncState,
+} from "@/lib/github-auto-sync";
 import { AdminOverviewClient } from "@/components/admin/AdminOverviewClient";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +21,8 @@ export default async function AdminOverviewPage() {
     totalInquiries,
     recentInquiries,
     profile,
+    autoSyncConfig,
+    autoSyncState,
   ] = await Promise.all([
     prisma.project.count(),
     prisma.project.count({ where: { published: true } }),
@@ -29,6 +36,8 @@ export default async function AdminOverviewPage() {
       take: 5,
     }),
     getSiteProfile(),
+    getGitHubAutoSyncConfig(),
+    getGitHubAutoSyncState(),
   ]);
 
   const telemetry = loadTelemetryServer();
@@ -46,6 +55,15 @@ export default async function AdminOverviewPage() {
       }}
       githubUsername={profile.githubUsername}
       initialTelemetry={telemetry}
+      autoSyncSummary={{
+        enabled: autoSyncConfig.enabled,
+        intervalHours: autoSyncConfig.intervalHours,
+        dailyHourTr: autoSyncConfig.dailyHourTr,
+        lastRunAt: autoSyncState.lastRunAt,
+        lastStatus: autoSyncState.lastStatus,
+        nextRunAt: computeNextSyncAt(autoSyncConfig, autoSyncState),
+        lastCreatedCount: autoSyncState.history[0]?.createdCount ?? 0,
+      }}
       recentInquiries={recentInquiries.map((i) => ({
         ...i,
         createdAt: i.createdAt.toISOString(),

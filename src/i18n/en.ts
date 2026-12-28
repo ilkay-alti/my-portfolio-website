@@ -148,6 +148,8 @@ export const en: Dictionary = {
     sourceCode: "REPO",
     filteredNotice: "PATCH BAY FILTER ACTIVE",
     clearFilter: "CLEAR FILTER",
+    latestRelease: "RELEASE",
+    updatedAt: "UPDATED",
   },
   ch04: {
     channelLabel: "CH.04 // PROJECT & REPO REGISTRY",
@@ -240,6 +242,10 @@ export const en: Dictionary = {
     requestSimilar: "REQUEST SIMILAR SYSTEM",
     nextModule: "NEXT MODULE",
     prevModule: "PREV MODULE",
+    releases: "05 // RELEASES & CHANGELOG",
+    lastUpdated: "LAST UPDATED",
+    prerelease: "PRE-RELEASE",
+    viewRelease: "GITHUB RELEASE",
   },
   footer: {
     telemetrySync: "6-HOUR CI TELEMETRY SYNC",

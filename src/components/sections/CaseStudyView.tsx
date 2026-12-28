@@ -8,10 +8,14 @@ import {
   ArrowUpRight,
   Check,
   ExternalLink,
+  Tag,
 } from "lucide-react";
 import { GitHubIcon } from "@/components/icons/BrandIcons";
 import type { PortfolioProject } from "@/data/projects";
-import type { PortfolioProjectWithMeta } from "@/lib/portfolio-data";
+import {
+  formatReleaseDate,
+  type PortfolioProjectWithMeta,
+} from "@/lib/portfolio-types";
 import { useConsole } from "@/components/providers/ConsoleProvider";
 
 type CaseStudyProject = PortfolioProject | PortfolioProjectWithMeta;
@@ -48,6 +52,22 @@ export function CaseStudyView({
           <span style={{ color: "var(--signal)" }}>{project.serialCode}</span>
           <span style={{ color: "var(--border-strong)" }}>{"//"}</span>
           <span style={{ color: "var(--text-muted)" }}>{project.category}</span>
+          {project.releaseInfo?.latestRelease && (
+            <a
+              href={project.releaseInfo.latestRelease.htmlUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 whitespace-nowrap border px-1.5 py-0.5 text-[10px] font-bold hover:opacity-85"
+              style={{
+                borderColor: "var(--signal-border)",
+                backgroundColor: "var(--signal-dim)",
+                color: "var(--signal)",
+              }}
+            >
+              <Tag className="h-2.5 w-2.5" />
+              <span>{project.releaseInfo.latestRelease.tagName}</span>
+            </a>
+          )}
           <span
             className="border px-1.5 py-0.5 text-[10px]"
             style={{ borderColor: "var(--border)", color: "var(--text-muted)" }}
@@ -250,6 +270,89 @@ export function CaseStudyView({
               ))}
             </ul>
           </section>
+
+          {project.releaseInfo &&
+            (project.releaseInfo.recentReleases.length > 0 ||
+              project.releaseInfo.lastPushedAt) && (
+              <section className="bento-panel p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="channel-tag">{dict.caseStudy.releases}</h2>
+                  {(project.releaseInfo.latestRelease?.publishedAt ||
+                    project.releaseInfo.lastPushedAt) && (
+                    <span
+                      className="font-mono text-[10px]"
+                      style={{ color: "var(--text-muted)" }}
+                    >
+                      {formatReleaseDate(
+                        project.releaseInfo.latestRelease?.publishedAt ||
+                          project.releaseInfo.lastPushedAt,
+                        locale
+                      )}
+                    </span>
+                  )}
+                </div>
+
+                {project.releaseInfo.recentReleases.length > 0 ? (
+                  <div className="mt-3 space-y-2.5">
+                    {project.releaseInfo.recentReleases.map((rel) => (
+                      <div key={rel.tagName} className="bento-inset p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className="inline-flex items-center gap-1 font-bold"
+                              style={{ color: "var(--signal)" }}
+                            >
+                              <Tag className="h-3 w-3" />
+                              {rel.tagName}
+                            </span>
+                            {rel.isPrerelease && (
+                              <span
+                                className="border px-1 py-0.2 text-[9px]"
+                                style={{
+                                  borderColor: "var(--status-amber-border)",
+                                  color: "var(--status-amber)",
+                                }}
+                              >
+                                {dict.caseStudy.prerelease}
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[10px]" style={{ color: "var(--text-muted)" }}>
+                            {formatReleaseDate(rel.publishedAt, locale)}
+                          </span>
+                        </div>
+                        {rel.summary && (
+                          <p
+                            className="mt-1.5 text-xs leading-relaxed"
+                            style={{ color: "var(--text-muted)" }}
+                          >
+                            {rel.summary}
+                          </p>
+                        )}
+                        <a
+                          href={rel.htmlUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-2 inline-flex items-center gap-1 font-mono text-[10px] hover:underline"
+                          style={{ color: "var(--signal)" }}
+                        >
+                          <span>{dict.caseStudy.viewRelease}</span>
+                          <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p
+                    className="mt-2.5 font-mono text-xs"
+                    style={{ color: "var(--text-muted)" }}
+                  >
+                    {dict.caseStudy.lastUpdated}:{" "}
+                    {formatReleaseDate(project.releaseInfo.lastPushedAt, locale)}
+                  </p>
+                )}
+              </section>
+            )}
         </div>
       </div>
 

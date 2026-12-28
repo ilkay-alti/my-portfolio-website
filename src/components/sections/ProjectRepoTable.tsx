@@ -3,8 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowUpRight, Search, Star } from "lucide-react";
+import { ArrowUpRight, Search, Star, Tag } from "lucide-react";
 import { PORTFOLIO_PROJECTS, type PortfolioProject, type ProjectCategory } from "@/data/projects";
+import { formatReleaseDate } from "@/lib/portfolio-types";
 import type { PinnedRepo } from "@/lib/telemetry";
 import { useConsole } from "@/components/providers/ConsoleProvider";
 
@@ -193,7 +194,7 @@ export function ProjectRepoTable({
                       }}
                     >
                       <td className="px-3.5 py-3 align-top">
-                        <div className="flex items-baseline gap-2">
+                        <div className="flex flex-wrap items-baseline gap-2">
                           <span
                             className="shrink-0 whitespace-nowrap font-mono text-[11px] font-bold"
                             style={{ color: "var(--signal)" }}
@@ -206,6 +207,23 @@ export function ProjectRepoTable({
                           >
                             {project.name}
                           </Link>
+                          {project.releaseInfo?.latestRelease && (
+                            <a
+                              href={project.releaseInfo.latestRelease.htmlUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              title={project.releaseInfo.latestRelease.name}
+                              className="inline-flex items-center gap-1 whitespace-nowrap border px-1.5 py-0.5 font-mono text-[10px] font-bold hover:opacity-85"
+                              style={{
+                                borderColor: "var(--signal-border)",
+                                backgroundColor: "var(--signal-dim)",
+                                color: "var(--signal)",
+                              }}
+                            >
+                              <Tag className="h-2.5 w-2.5" />
+                              <span>{project.releaseInfo.latestRelease.tagName}</span>
+                            </a>
+                          )}
                         </div>
                         <p
                           className="mt-1 max-w-sm text-xs leading-relaxed"
@@ -261,7 +279,18 @@ export function ProjectRepoTable({
                         className="px-3 py-3 align-top font-mono text-xs"
                         style={{ color: "var(--text-muted)" }}
                       >
-                        {project.year}
+                        <div>{project.year}</div>
+                        {(project.releaseInfo?.latestRelease?.publishedAt ||
+                          project.releaseInfo?.lastPushedAt) && (
+                          <div className="mt-0.5 whitespace-nowrap text-[10px]">
+                            {formatReleaseDate(
+                              project.releaseInfo.latestRelease?.publishedAt ||
+                                project.releaseInfo.lastPushedAt,
+                              locale,
+                              true
+                            )}
+                          </div>
+                        )}
                       </td>
 
                       <td className="px-3 py-3 align-top">
